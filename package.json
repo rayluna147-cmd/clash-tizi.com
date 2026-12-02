@@ -10,7 +10,8 @@
     "build": "astro build && npx pagefind --site dist",
     "build:astro": "astro build",
     "preview": "astro preview",
-    "indexnow": "node scripts/indexnow/submit.mjs"
+    "indexnow": "node scripts/indexnow/submit.mjs",
+    "push:safe": "node scripts/git-push.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.2.5",
