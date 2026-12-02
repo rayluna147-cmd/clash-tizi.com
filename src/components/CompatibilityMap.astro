@@ -1,0 +1,152 @@
+---
+import { brands } from '../data/brands';
+import { compatibilityRecords } from '../data/compatibility';
+
+const mapData = brands.map((b) => ({
+  slug: b.slug,
+  name: b.brandName,
+  formats: b.subscriptionFormats,
+  clients: b.clientCompatibility,
+  cores:
+    b.protocolSupport.includes('VLESS') || b.protocolSupport.includes('Hysteria2')
+      ? ['Mihomo (Clash.Meta)', 'Sing-box']
+      : ['Mihomo (Clash.Meta)', 'Clash 通用标准'],
+  protocols: b.protocolSupport,
+  records: compatibilityRecords
+    .filter((r) => r.brandSlug === b.slug)
+    .map((r) => ({
+      client: r.clientName,
+      status: r.compatibilityStatus,
+      notes: r.notes,
+      verifiedAt: r.verifiedAt,
+    })),
+}));
+---
+
+<div class="ed-compat" data-compat-map>
+  <div class="ed-compat__tabs" role="tablist" aria-label="选择品牌查询兼容性">
+    {mapData.map((item, idx) => (
+      <button
+        type="button"
+        role="tab"
+        class={`tab-link ${idx === 0 ? 'is-active' : ''}`}
+        data-brand-select={item.slug}
+      >
+        {item.name}
+      </button>
+    ))}
+  </div>
+
+  <div class="ed-compat__grid">
+    <div class="ed-compat__col">
+      <div class="ed-compat__label serif-italic">Subscription Format · 订阅格式</div>
+      <div class="ed-compat__vals" data-layer="formats"></div>
+    </div>
+    <div class="ed-compat__col">
+      <div class="ed-compat__label serif-italic">Clients · 客户端</div>
+      <div class="ed-compat__vals" data-layer="clients"></div>
+    </div>
+    <div class="ed-compat__col">
+      <div class="ed-compat__label serif-italic">Core · 适用内核</div>
+      <div class="ed-compat__vals" data-layer="cores"></div>
+    </div>
+    <div class="ed-compat__col">
+      <div class="ed-compat__label serif-italic">Protocols · 传输协议</div>
+      <div class="ed-compat__vals" data-layer="protocols"></div>
+    </div>
+  </div>
+
+  <div class="ed-compat__foot" data-inspector-body></div>
+</div>
+
+<script is:inline define:vars={{ mapData }}>
+  document.querySelectorAll('[data-compat-map]').forEach((root) => {
+    const formatsEl = root.querySelector('[data-layer="formats"]');
+    const clientsEl = root.querySelector('[data-layer="clients"]');
+    const coresEl = root.querySelector('[data-layer="cores"]');
+    const protocolsEl = root.querySelector('[data-layer="protocols"]');
+    const inspectorBody = root.querySelector('[data-inspector-body]');
+    const brandBtns = root.querySelectorAll('[data-brand-select]');
+
+    const renderList = (el, items) => {
+      if (!el) return;
+      el.innerHTML = items.map((t) => `<div style="padding:3px 0;font-size:0.9rem;">${t}</div>`).join('');
+    };
+
+    const selectBrand = (slug) => {
+      const item = mapData.find((d) => d.slug === slug) || mapData[0];
+      if (!item) return;
+
+      brandBtns.forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-brand-select') === item.slug);
+      });
+
+      renderList(formatsEl, item.formats);
+      renderList(clientsEl, item.clients);
+      renderList(coresEl, item.cores);
+      renderList(protocolsEl, item.protocols);
+
+      if (inspectorBody) {
+        const rec = item.records[0];
+        inspectorBody.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;">
+            <p class="text-muted" style="font-size:0.9rem;">
+              <strong style="color:var(--olive);font-weight:500;">${rec ? rec.status : '已核验支持'}</strong> — ${rec ? rec.notes : '支持 Clash Verge Rev 与 FlClash 直接导入订阅。'}
+            </p>
+            <a href="/brands/${item.slug}/" class="link-underline" style="font-size:0.86rem;">查看 ${item.name} 详情 →</a>
+          </div>
+        `;
+      }
+    };
+
+    brandBtns.forEach((btn) => {
+      btn.addEventListener('click', () => selectBrand(btn.getAttribute('data-brand-select')));
+    });
+    selectBrand(mapData[0]?.slug);
+  });
+</script>
+
+<style>
+  .ed-compat {
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ed-compat__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .ed-compat__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    padding: 24px 0;
+  }
+
+  .ed-compat__label {
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+  }
+
+  .ed-compat__foot {
+    padding: 16px 0;
+    border-top: 1px solid var(--rule-soft);
+  }
+
+  @media (max-width: 860px) {
+    .ed-compat__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .ed-compat__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

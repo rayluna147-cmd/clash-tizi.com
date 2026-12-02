@@ -1,0 +1,692 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EditorialRouteArt from '../components/EditorialRouteArt.astro';
+import { getOverallRanking, getPlanRankingByCycle } from '../data/rankings/engine';
+import { humanBrandReviews } from '../data/reviews';
+import { buildItemListSchema } from '../utils/seo';
+import { getCollection } from 'astro:content';
+
+const rankedBrands = getOverallRanking();
+const monthlyPlans = getPlanRankingByCycle('monthly');
+const yearlyPlans = getPlanRankingByCycle('yearly');
+
+const hubSections = [
+  { title: '机场推荐排行榜', desc: `当前已建档 ${rankedBrands.length} 家品牌实测排序，持续新增中。`, href: '/ranking/' },
+  { title: '便宜机场推荐', desc: '低预算入门月付精选，适合学生党与轻度用户。', href: '/recommend/cheap/' },
+  { title: '性价比机场排行', desc: '按单 GB 成本横向对比，含线路与优惠码。', href: '/ranking/value/' },
+  { title: '稳定机场推荐', desc: 'IEPL 专线与 BGP 中转对照，晚高峰更省心。', href: '/recommend/stable/' },
+  { title: '套餐对比与计算', desc: '按月预算和流量实时筛选，多品牌并排对照。', href: '/compare/' },
+  { title: '2026 机场横评', desc: '万字实测长文，讲清各品牌排名依据与适用场景。', href: '/reviews/2026-clash-ranking/' },
+  { title: '品牌资料目录', desc: `已收录 ${rankedBrands.length} 家主流品牌档案，持续扩充更新。`, href: '/brands/' },
+  { title: 'Clash 订阅兼容', desc: 'Clash Verge Rev、Mihomo 内核与协议支持对照。', href: '/compatibility/' },
+  { title: 'AI 工具指南', desc: 'ChatGPT、Claude、国内模型与 AI 中转站评测。', href: '/ai/' },
+  { title: '知识与指南', desc: '客户端入门、分流配置、IEPL 线路与协议科普。', href: '/guide/' },
+];
+
+const allArticles = await getCollection('articles', ({ data }) => !data.draft);
+const guides = allArticles.filter((a) => a.data.category === 'guide').slice(0, 4);
+const networkAndWiki = allArticles
+  .filter((a) => a.data.category === 'network' || a.data.category === 'wiki')
+  .slice(0, 5);
+
+const jsonLd = buildItemListSchema(
+  '2026 Clash 梯子推荐与机场品牌目录',
+  rankedBrands.map((r) => ({
+    name: `${r.rank}. ${r.brand.brandName}`,
+    url: `/brands/${r.brand.slug}/`,
+    description: r.brand.tagline,
+  }))
+);
+---
+
+<BaseLayout
+  title="Clash 梯子推荐与机场指南｜品牌评测、套餐价格及订阅对比"
+  description="关于 Clash 梯子、机场品牌与订阅服务的独立中文指南。整理价格、比较套餐，了解不同品牌的线路特点与客户端兼容性。"
+  canonicalPath="/"
+  jsonLd={jsonLd}
+>
+  <!-- 01. Original Editorial Masthead Hero + Unboxed Publication Directory -->
+  <section class="masthead-hero">
+    <div class="container">
+      <div class="masthead-top">
+        <div class="masthead-copy">
+          <p class="section-kicker" style="margin-bottom: 14px;">An independent guide to Clash &amp; network services.</p>
+          <h1 class="masthead-title">
+            机场选择，<br />从了解开始。
+          </h1>
+          <p class="masthead-desc">
+            整理 Clash 机场品牌资料、打折前月付价格、订阅兼容性、AI 工具使用与科学上网教程，帮助读者按真实需求做判断。
+          </p>
+          <div class="masthead-actions">
+            <a href="/ranking/" class="btn-frame">阅读机场排行榜</a>
+            <a href="/ai/" class="link-underline serif-italic" style="font-size: 1rem;">AI 工具指南 →</a>
+          </div>
+        </div>
+
+        <div class="masthead-art">
+          <EditorialRouteArt />
+        </div>
+      </div>
+
+      <!-- Unboxed Publication Section Index (No Box Cards, No Corner Dots) -->
+      <div class="masthead-index" aria-label="全站栏目索引">
+        <div class="masthead-index__head">
+          <span class="serif-italic text-muted">Directory Index · 全站栏目</span>
+          <span class="num text-muted" style="font-size: 0.78rem;">01 — 10</span>
+        </div>
+        <div class="masthead-index__grid">
+          {hubSections.map((item, idx) => (
+            <a href={item.href} class="pub-index-link">
+              <span class="pub-index-link__num serif-italic">{String(idx + 1).padStart(2, '0')}</span>
+              <div class="pub-index-link__body">
+                <span class="pub-index-link__title">{item.title}</span>
+                <span class="pub-index-link__desc">{item.desc}</span>
+              </div>
+              <span class="pub-index-link__arrow" aria-hidden="true">→</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02. Editor's Selection (Disegno Asymmetric Magazine Spread) -->
+  <section class="section section--ruled reveal-soft">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Editor's Selection</p>
+          <h2 class="section-header__title">编辑精选</h2>
+        </div>
+        <a href="/reviews/" class="link-underline">浏览全部评测 →</a>
+      </div>
+
+      <div class="editors-spread">
+        <article class="editors-lead">
+          <a href="/reviews/2026-clash-ranking/" class="figure-frame" style="display: block;">
+            <div class="figure-frame__img-wrap">
+              <img
+                src="/images/editorial-clash-plate.svg"
+                alt="2026 热门 Clash 机场实测排名与分流图解"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>Clash / Mihomo 路由与评测专题 · 2026 修订版</figcaption>
+          </a>
+          <p class="text-muted" style="font-size: 0.82rem; margin-top: 18px;">年度横评 · 2026-12-02</p>
+          <h3 class="editors-lead__title">
+            <a href="/reviews/2026-clash-ranking/">
+              2026 热门 Clash 机场实测排行榜与深度横评（持续更新）
+            </a>
+          </h3>
+          <p class="text-muted" style="font-size: 0.94rem; margin: 12px 0 16px; line-height: 1.8;">
+            将当前已建档 {rankedBrands.length} 家主流品牌的打折前价格、每月流量、优惠码与晚高峰体感放在同一张桌子上横向对比，讲清每一家的排名依据与适用边界。
+          </p>
+          <a href="/reviews/2026-clash-ranking/" class="link-underline">阅读万字完整横评 →</a>
+        </article>
+
+        <div class="editors-side">
+          <article class="editors-side__item">
+            <p class="text-muted" style="font-size: 0.8rem;">选购指南 · 2026-12-02</p>
+            <h4><a href="/guide/beginner/">2026 新手 Clash 梯子选择完整指南：从客户端安装到避坑清单</a></h4>
+            <p class="text-muted">先分清客户端、Mihomo 内核与机场订阅三个层级，再按月付低风险试错。</p>
+          </article>
+          <article class="editors-side__item">
+            <p class="text-muted" style="font-size: 0.8rem;">周期决策 · 2026-12-02</p>
+            <h4><a href="/guide/choose-plan/">月付、年付还是不限时？套餐周期决策与成本计算</a></h4>
+            <p class="text-muted">按每月实际消耗流量折算真实月均支出，避免买多浪费或承担过高年付风险。</p>
+          </article>
+          <article class="editors-side__item">
+            <p class="text-muted" style="font-size: 0.8rem;">兼容说明 · 2026-12-02</p>
+            <h4><a href="/compatibility/">Clash Verge Rev、Mihomo 内核与 FlClash 订阅兼容性对照</a></h4>
+            <p class="text-muted">查看六家品牌的订阅格式与传输协议要求，避免老客户端导入报错。</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03. Brand Directory (Flat Unboxed Publication List) -->
+  <section class="section section--ruled reveal-soft">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Brand Directory</p>
+          <h2 class="section-header__title">机场品牌目录</h2>
+          <p class="section-header__note">
+            按综合排名依次列出品牌资料、打折前起步价格、每月流量与可用优惠码。
+          </p>
+        </div>
+        <a href="/brands/" class="link-underline">查看全部品牌 →</a>
+      </div>
+
+      <div class="directory-list">
+        {rankedBrands.map((r) => {
+          const b = r.brand;
+          const rev = humanBrandReviews[b.slug];
+          return (
+            <article class="directory-row">
+              <div class="directory-row__no serif-italic">0{r.rank}</div>
+              <div class="directory-row__brand">
+                <img src={b.logo} alt={`${b.brandName} 标识`} width="40" height="40" loading="lazy" />
+                <div>
+                  <h3 class="directory-row__name">
+                    <a href={`/brands/${b.slug}/`}>{b.brandName}</a>
+                    <span class="serif-italic text-muted" style="font-size: 0.88rem; margin-left: 8px;">{b.englishName}</span>
+                  </h3>
+                  <p class="text-muted" style="font-size: 0.88rem; margin-top: 3px; max-width: 520px;">
+                    {b.tagline}
+                  </p>
+                </div>
+              </div>
+              <div class="directory-row__price num">
+                <div>¥{b.pricing.startingMonthlyCny} <span class="text-muted" style="font-size: 0.8rem;">/ 月 · {b.traffic.minMonthlyGb}GB</span></div>
+                <div class="text-muted" style="font-size: 0.78rem;">更新 {b.updatedAt}</div>
+              </div>
+              <div class="directory-row__actions">
+                {rev?.couponCode && (
+                  <button type="button" class="coupon-inline" data-copy-code={rev.couponCode} title="点击复制优惠码">
+                    {rev.couponCode}
+                  </button>
+                )}
+                <a href={`/brands/${b.slug}/`} class="link-underline" style="font-size: 0.86rem;">查看详情</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 04. Plan Comparison (Publication Data Table) -->
+  <section class="section section--tint reveal-soft">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Plan Comparison</p>
+          <h2 class="section-header__title">套餐价格比较</h2>
+          <p class="section-header__note">比较不同品牌的月付与年付参考价格、每月流量及折合单 GB 成本。</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 20px;" data-home-plan-tabs>
+          <button type="button" class="tab-link is-active" data-plan-tab="monthly">月付套餐</button>
+          <button type="button" class="tab-link" data-plan-tab="yearly">年付参考</button>
+          <a href="/compare/" class="link-underline" style="font-size: 0.88rem;">打开计算器 →</a>
+        </div>
+      </div>
+
+      <div class="table-scroll" data-plan-panel="monthly">
+        <table class="editorial-table">
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>套餐名称</th>
+              <th>打折前价格</th>
+              <th>每月流量</th>
+              <th>折合单 GB</th>
+              <th>设备数</th>
+              <th>优惠码</th>
+              <th>更新日期</th>
+            </tr>
+          </thead>
+          <tbody>
+            {monthlyPlans.map((item) => (
+              <tr>
+                <td><a href={`/brands/${item.plan.brandSlug}/`} class="serif" style="font-size: 1rem;">{item.plan.brandName}</a></td>
+                <td>{item.plan.planName}</td>
+                <td class="num">¥{item.plan.price} / 月</td>
+                <td class="num">{item.plan.trafficAmountGb} GB</td>
+                <td class="num text-muted">¥{item.costPerGb}</td>
+                <td class="text-muted" style="font-size: 0.84rem;">{item.plan.deviceLimit}</td>
+                <td>
+                  {item.plan.discountCode && (
+                    <button type="button" class="coupon-inline" data-copy-code={item.plan.discountCode}>
+                      {item.plan.discountCode}
+                    </button>
+                  )}
+                </td>
+                <td class="num text-muted" style="font-size: 0.82rem;">{item.plan.updatedAt}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-scroll" data-plan-panel="yearly" style="display: none;">
+        <table class="editorial-table">
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>年付套餐参考</th>
+              <th>参考年价</th>
+              <th>折合月均</th>
+              <th>全年累计流量</th>
+              <th>优惠码</th>
+              <th>更新日期</th>
+            </tr>
+          </thead>
+          <tbody>
+            {yearlyPlans.map((item) => (
+              <tr>
+                <td><a href={`/brands/${item.plan.brandSlug}/`} class="serif" style="font-size: 1rem;">{item.plan.brandName}</a></td>
+                <td>{item.plan.planName}</td>
+                <td class="num">¥{item.plan.price} / 年</td>
+                <td class="num">¥{item.monthlyEquivalent} / 月</td>
+                <td class="num">{item.plan.trafficAmountGb} GB</td>
+                <td>
+                  {item.plan.discountCode && (
+                    <button type="button" class="coupon-inline" data-copy-code={item.plan.discountCode}>
+                      {item.plan.discountCode}
+                    </button>
+                  )}
+                </td>
+                <td class="num text-muted" style="font-size: 0.82rem;">{item.plan.updatedAt}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05. Guides & Notes (Publication Directory) -->
+  <section class="section reveal-soft">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Guides & Notes</p>
+          <h2 class="section-header__title">知识与指南</h2>
+        </div>
+        <a href="/guide/" class="link-underline">全部指南 →</a>
+      </div>
+
+      <div class="notes-columns">
+        <div>
+          <p class="serif-italic text-muted" style="font-size: 0.92rem; padding-bottom: 12px; border-bottom: 1px solid var(--ink);">
+            Buying Guides · 选购方法
+          </p>
+          {guides.map((g) => {
+            const slug = g.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+            return (
+              <a href={`/guide/${slug}/`} class="note-row">
+                <div>
+                  <h4>{g.data.title}</h4>
+                  <p class="text-muted">{g.data.description}</p>
+                </div>
+                <span class="num text-muted" style="font-size: 0.78rem;">{g.data.updatedDate.toISOString().slice(0, 10)}</span>
+              </a>
+            );
+          })}
+        </div>
+
+        <div>
+          <p class="serif-italic text-muted" style="font-size: 0.92rem; padding-bottom: 12px; border-bottom: 1px solid var(--ink);">
+            Network & Technical Notes · 线路与协议
+          </p>
+          {networkAndWiki.map((item) => {
+            const slug = item.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+            const cat = item.data.category;
+            return (
+              <a href={`/${cat}/${slug}/`} class="note-row">
+                <div>
+                  <h4>{item.data.title}</h4>
+                  <p class="text-muted">{item.data.description}</p>
+                </div>
+                <span class="text-muted" style="font-size: 0.78rem; white-space: nowrap;">{item.data.sectionLabel}</span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06. About (Disegno 3-Column Editorial Colophon) -->
+  <section class="section section--ruled reveal-soft">
+    <div class="container">
+      <div class="disegno-about">
+        <figure class="figure-frame">
+          <div class="figure-frame__img-wrap">
+            <img
+              src="/images/editorial-route-plate.svg"
+              alt="Clash Tizi 跨境网络路由与协议图谱"
+              loading="lazy"
+            />
+          </div>
+          <figcaption>Plate I · Global Route &amp; Protocol Study</figcaption>
+        </figure>
+
+        <div>
+          <p class="section-kicker" style="margin-bottom: 8px;">About Clash Tizi</p>
+          <h2 class="serif" style="font-size: 1.6rem; margin-bottom: 18px;">关于本站与编辑原则</h2>
+          <p class="text-muted" style="font-size: 0.95rem; line-height: 1.9; margin-bottom: 14px;">
+            Clash Tizi 致力于整理中文 Clash 生态下的机场品牌资料、套餐价格、客户端兼容性与基础网络知识。我们如实列出各品牌的打折前价格、流量额度与已知限制，帮助读者在购买前获得清晰判断。
+          </p>
+          <p class="text-muted" style="font-size: 0.95rem; line-height: 1.9; margin-bottom: 20px;">
+            本站部分外部注册入口包含联盟推广参数并已规范标注，但推广合作不会替代真实价目披露，也不会隐瞒任何品牌的适用短板。
+          </p>
+          <a href="/about/" class="link-underline">阅读完整说明与编辑政策 →</a>
+        </div>
+
+        <div class="disegno-about__meta">
+          <div>
+            <p class="serif" style="font-size: 0.95rem;">编辑与核验</p>
+            <p class="text-muted" style="font-size: 0.84rem;">Clash Tizi 编辑部</p>
+          </div>
+          <div>
+            <p class="serif" style="font-size: 0.95rem;">收录范围</p>
+            <p class="text-muted" style="font-size: 0.84rem;">支持 Clash YAML / Mihomo 内核订阅的机场品牌</p>
+          </div>
+          <div>
+            <p class="serif" style="font-size: 0.95rem;">最近修订</p>
+            <p class="num text-muted" style="font-size: 0.84rem;">2026-12-02</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    const tabBar = document.querySelector('[data-home-plan-tabs]');
+    if (tabBar) {
+      tabBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-plan-tab]');
+        if (!btn) return;
+        const target = btn.getAttribute('data-plan-tab');
+        tabBar.querySelectorAll('[data-plan-tab]').forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        document.querySelectorAll('[data-plan-panel]').forEach((p) => {
+          p.style.display = p.getAttribute('data-plan-panel') === target ? '' : 'none';
+        });
+      });
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  /* Original Editorial Masthead Hero + Unboxed Directory Index */
+  .masthead-hero {
+    padding-block: clamp(32px, 5vw, 60px) clamp(48px, 6vw, 76px);
+  }
+
+  .masthead-top {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+    padding-bottom: clamp(36px, 5vw, 56px);
+  }
+
+  .masthead-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(2.4rem, 4.8vw, 3.9rem);
+    line-height: 1.22;
+    color: var(--ink);
+  }
+
+  .masthead-desc {
+    margin-top: 20px;
+    font-size: 0.98rem;
+    color: var(--ink-muted);
+    line-height: 1.88;
+    max-width: 520px;
+  }
+
+  .masthead-actions {
+    margin-top: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .masthead-index {
+    border-top: 1px solid var(--ink);
+    padding-top: 18px;
+  }
+
+  .masthead-index__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+  }
+
+  .masthead-index__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(28px, 5vw, 68px);
+  }
+
+  .pub-index-link {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: baseline;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--rule-soft);
+    transition: border-color var(--dur-fast);
+  }
+
+  .pub-index-link:hover {
+    border-bottom-color: var(--ink);
+  }
+
+  .pub-index-link__num {
+    font-size: 1.05rem;
+    color: var(--ink-muted);
+    transition: color var(--dur-fast);
+  }
+
+  .pub-index-link:hover .pub-index-link__num,
+  .pub-index-link:hover .pub-index-link__title {
+    color: var(--olive);
+  }
+
+  .pub-index-link__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .pub-index-link__title {
+    font-family: var(--font-serif);
+    font-size: 1.06rem;
+    font-weight: 500;
+    color: var(--ink);
+    transition: color var(--dur-fast);
+  }
+
+  .pub-index-link__desc {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+
+  .pub-index-link__arrow {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    transition: transform var(--dur-fast), color var(--dur-fast);
+  }
+
+  .pub-index-link:hover .pub-index-link__arrow {
+    transform: translateX(4px);
+    color: var(--olive);
+  }
+
+  /* Editor's Selection Asymmetric Spread */
+  .editors-spread {
+    display: grid;
+    grid-template-columns: 1.25fr 0.85fr;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: start;
+  }
+
+  .editors-lead__title {
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+    line-height: 1.38;
+    margin-top: 8px;
+  }
+
+  .editors-lead__title a:hover {
+    color: var(--olive);
+  }
+
+  .editors-side {
+    display: grid;
+    border-top: 1px solid var(--ink);
+  }
+
+  .editors-side__item {
+    padding-block: 22px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .editors-side__item h4 {
+    font-size: 1.12rem;
+    line-height: 1.45;
+    margin: 6px 0 8px;
+  }
+
+  .editors-side__item h4 a:hover {
+    color: var(--olive);
+  }
+
+  .editors-side__item p {
+    font-size: 0.88rem;
+    line-height: 1.72;
+  }
+
+  /* Flat Brand Directory */
+  .directory-list {
+    border-top: 1px solid var(--ink);
+  }
+
+  .directory-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1.5fr) 180px auto;
+    gap: 20px;
+    align-items: center;
+    padding-block: 22px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .directory-row__no {
+    font-size: 1.25rem;
+    color: var(--ink-muted);
+  }
+
+  .directory-row__brand {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .directory-row__brand img {
+    flex-shrink: 0;
+  }
+
+  .directory-row__name {
+    font-size: 1.16rem;
+    font-weight: 500;
+  }
+
+  .directory-row__name a:hover {
+    color: var(--olive);
+  }
+
+  .directory-row__price {
+    text-align: right;
+    font-size: 0.96rem;
+  }
+
+  .directory-row__actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    justify-content: flex-end;
+  }
+
+  /* Notes Directory */
+  .notes-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 5vw, 64px);
+  }
+
+  .note-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding-block: 18px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .note-row h4 {
+    font-size: 1.04rem;
+    line-height: 1.45;
+    margin-bottom: 5px;
+    transition: color var(--dur-fast);
+  }
+
+  .note-row:hover h4 {
+    color: var(--olive);
+  }
+
+  .note-row p {
+    font-size: 0.86rem;
+    line-height: 1.65;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Disegno 3-Column About */
+  .disegno-about {
+    display: grid;
+    grid-template-columns: 0.9fr 1.25fr 0.65fr;
+    gap: clamp(28px, 4vw, 56px);
+    align-items: start;
+  }
+
+  .disegno-about__meta {
+    display: grid;
+    gap: 20px;
+    padding-top: 6px;
+  }
+
+  @media (max-width: 960px) {
+    .editors-spread,
+    .notes-columns,
+    .disegno-about {
+      grid-template-columns: 1fr;
+    }
+    .directory-row {
+      grid-template-columns: 32px 1fr;
+      gap: 10px 14px;
+    }
+    .directory-row__price {
+      grid-column: 2;
+      text-align: left;
+    }
+    .directory-row__actions {
+      grid-column: 2;
+      justify-content: flex-start;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .masthead-top,
+    .masthead-index__grid {
+      grid-template-columns: 1fr;
+    }
+    .masthead-art {
+      max-width: 320px;
+      margin-inline: auto;
+    }
+  }
+</style>

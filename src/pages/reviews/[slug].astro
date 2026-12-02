@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { brands } from '../../data/brands';
+import { getPlansByBrand, getCostPerGb } from '../../data/plans';
+import { computeCompositeScore } from '../../data/rankings/engine';
+import { humanBrandReviews } from '../../data/reviews';
+import { getBrandLongform } from '../../data/reviews/brands';
+import { buildArticleSchema, buildBreadcrumbSchema, buildFaqSchema } from '../../utils/seo';
+
+export function getStaticPaths() {
+  return brands.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props;
+const brandPlans = getPlansByBrand(brand.slug);
+const score = computeCompositeScore(brand, 'overall');
+const review = humanBrandReviews[brand.slug];
+const longform = getBrandLongform(brand.slug);
+
+const jsonLd: Record<string, unknown>[] = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '深度评测', url: '/reviews/' },
+    { name: `${brand.brandName}评测`, url: `/reviews/${brand.slug}/` },
+  ]),
+  buildArticleSchema({
+    title: `${brand.brandName}怎么样？2026 深度实测评测与优惠码 ${review?.couponCode ?? ''}`,
+    description: brand.tagline,
+    url: `/reviews/${brand.slug}/`,
+    pubDate: `${brand.updatedAt}T00:00:00.000Z`,
+    updatedDate: `${brand.updatedAt}T00:00:00.000Z`,
+    keywords: [`${brand.brandName}评测`, `${brand.brandName}怎么样`, `${brand.brandName}优惠码`],
+  }),
+];
+if (longform?.faqs?.length) {
+  jsonLd.push(buildFaqSchema(longform.faqs.map((f) => ({ question: f.q, answer: f.a }))));
+}
+---
+
+<BaseLayout
+  title={`${brand.brandName}怎么样？2026 第 ${review?.rank ?? ''} 名深度评测与优惠码 ${review?.couponCode ?? ''}｜Clash Tizi`}
+  description={`${brand.brandName}完整深度评测：当前排名第 ${review?.rank ?? ''} 名，打折前 ¥${brand.pricing.startingMonthlyCny}/月含 ${brand.traffic.minMonthlyGb}GB 流量，优惠码 ${review?.couponCode ?? ''}，附晚高峰三网体验、AI 实测与客户端配置。`}
+  canonicalPath={`/reviews/${brand.slug}/`}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb">
+        <a href="/">首页</a><span>/</span><a href="/reviews/">深度评测</a><span>/</span><span>{brand.brandName}</span>
+      </nav>
+      <p class="section-kicker">In-Depth Review · 当前排名第 {review?.rank ?? '-'} 名 · 更新于 {brand.updatedAt}</p>
+      <h1 class="page-header__title">
+        {brand.brandName}怎么样？2026 深度实测评测、晚高峰体感与选购建议
+      </h1>
+    </div>
+  </header>
+
+  <div class="container magazine-layout">
+    <aside class="magazine-toc">
+      <p class="magazine-toc__label">Contents</p>
+      <ul class="magazine-toc__list">
+        {longform?.reviewSections?.map((sec) => (
+          <li><a href={`#${sec.id}`}>{sec.heading}</a></li>
+        ))}
+        <li><a href="#pricing">套餐价目与成本</a></li>
+        <li><a href="#pros-cons">优势与已知局限</a></li>
+        {longform?.faqs?.length && <li><a href="#review-faq">常见疑问解答</a></li>}
+      </ul>
+    </aside>
+
+    <article class="prose">
+      <div class="editorial-note">
+        <div class="editorial-note__label">Verdict · 评测摘要</div>
+        <p class="editorial-note__text">
+          {brand.brandName} 在 2026 综合横评中当前位列 <strong>第 {review?.rank} 名</strong>（综合分 {score} / 10）。打折前月付 ¥{brand.pricing.startingMonthlyCny} 含 {brand.traffic.minMonthlyGb}GB 流量，优惠码 <code>{review?.couponCode}</code>。{review?.whyThisRank}
+        </p>
+      </div>
+
+      {longform?.reviewSections?.length ? (
+        longform.reviewSections.map((sec) => (
+          <section>
+            <h2 id={sec.id}>{sec.heading}</h2>
+            {sec.paragraphs.map((p) => <p>{p}</p>)}
+            {sec.bullets && sec.bullets.length > 0 && (
+              <ul>
+                {sec.bullets.map((b) => <li>{b}</li>)}
+              </ul>
+            )}
+          </section>
+        ))
+      ) : (
+        <section>
+          <h2>一、核心评测说明</h2>
+          <p>{review?.realWorldFeel}</p>
+          <p>{review?.vsNeighbors}</p>
+          <p>{review?.buyingAdvice}</p>
+        </section>
+      )}
+
+      <h2 id="pricing">套餐价目与单 GB 成本（打折前）</h2>
+      <table>
+        <thead>
+          <tr><th>套餐</th><th>周期</th><th>打折前标价</th><th>流量</th><th>单 GB</th><th>优惠码</th></tr>
+        </thead>
+        <tbody>
+          {brandPlans.map((p) => (
+            <tr>
+              <td>{p.planName}</td>
+              <td>{p.billingCycle === 'monthly' ? '月付' : '年付参考'}</td>
+              <td>¥{p.price}</td>
+              <td>{p.trafficAmountGb} GB</td>
+              <td>¥{getCostPerGb(p)}</td>
+              <td><code>{p.discountCode ?? review?.couponCode ?? '—'}</code></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2 id="pros-cons">优缺点总览</h2>
+      <h3>做得好的地方</h3>
+      <ul>{brand.advantages.map((a) => <li>{a}</li>)}</ul>
+      <h3>购买前要想清楚的局限</h3>
+      <ul>{brand.limitations.map((l) => <li>{l}</li>)}</ul>
+
+      {longform?.faqs?.length && (
+        <section>
+          <h2 id="review-faq">{brand.brandName}高频疑问解答（FAQ）</h2>
+          {longform.faqs.map((item) => (
+            <div style="padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--rule-soft);">
+              <h3 style="margin: 0 0 8px; font-size: 1.06rem;">Q：{item.q}</h3>
+              <p style="margin: 0;" class="text-muted">{item.a}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <p style="margin-top: 28px;">
+        想把 {brand.brandName} 与其他主流建档品牌并排对照，可继续阅读 <a href="/reviews/2026-clash-ranking/">2026 热门 Clash 机场万字实测横评</a>，或直接前往 <a href="/compare/">套餐对比与计算器</a>。
+      </p>
+    </article>
+
+    <aside class="magazine-meta-col">
+      <div class="meta-block" style="border-top-color: var(--ink);">
+        <p class="meta-block__title">Brand Summary</p>
+        <p class="serif" style="font-size: 1.15rem; margin-bottom: 10px;">{brand.brandName}</p>
+        <p class="num text-muted" style="line-height: 1.9; margin-bottom: 14px;">
+          当前排名：第 {review?.rank} 名<br />
+          折前月付：¥{brand.pricing.startingMonthlyCny} / 月<br />
+          每月流量：{brand.traffic.minMonthlyGb} GB<br />
+          综合评分：{score} / 10
+        </p>
+        {review?.couponCode && (
+          <div style="margin-bottom: 14px;">
+            <button type="button" class="coupon-inline" data-copy-code={review.couponCode}>
+              复制优惠码：{review.couponCode}
+            </button>
+          </div>
+        )}
+        <a
+          href={brand.promotionUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow sponsored"
+          class="btn-frame btn-frame--solid"
+          style="width: 100%; margin-bottom: 12px;"
+        >
+          前往 {brand.brandName} 官网 ↗
+        </a>
+        <a href={`/brands/${brand.slug}/`} class="link-underline" style="font-size: 0.86rem;">
+          查看完整品牌参数档案 →
+        </a>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

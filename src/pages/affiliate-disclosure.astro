@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { promotionConfig } from '../data/promotions/config';
+import { buildBreadcrumbSchema } from '../utils/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '推广披露', url: '/affiliate-disclosure/' },
+]);
+---
+
+<BaseLayout title="推广合作披露｜Clash Tizi" description="Clash Tizi 联盟推广链接与商业披露说明。" canonicalPath="/affiliate-disclosure/" jsonLd={jsonLd}>
+  <header class="page-header">
+    <div class="container container--narrow">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>推广披露</span></nav>
+      <p class="section-kicker">Disclosure</p>
+      <h1 class="page-header__title">推广合作与联盟链接披露</h1>
+    </div>
+  </header>
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="prose">
+        <blockquote>{promotionConfig.globalDisclosure}</blockquote>
+        <p>所有外部推广注册链接均规范标注 <code>rel="nofollow sponsored"</code>，不会增加你的实际购买费用，使用站内专属优惠码可享受对应折扣。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

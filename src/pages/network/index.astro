@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+const allArticles = await getCollection('articles', ({ data }) => !data.draft && data.category === 'network');
+const sorted = allArticles.sort((a, b) => b.data.updatedDate.getTime() - a.data.updatedDate.getTime());
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '线路知识', url: '/network/' },
+]);
+---
+
+<BaseLayout
+  title="机场线路知识｜IEPL、IPLC、BGP、中转与直连解析｜Clash Tizi"
+  description="说明 IEPL 专线、IPLC 专线、BGP 多线入口、隧道中转与海外直连的真实区别。"
+  canonicalPath="/network/"
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>线路知识</span></nav>
+      <p class="section-kicker">Network Routes</p>
+      <h1 class="page-header__title">IEPL、IPLC、BGP 与中转线路知识</h1>
+      <p class="page-header__lead">看懂常见线路架构名词，分辨晚高峰稳定性差异。</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div style="border-top: 1px solid var(--ink);">
+        {sorted.map((entry, idx) => {
+          const slug = entry.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+          return (
+            <a href={`/network/${slug}/`} class="index-entry">
+              <span class="serif-italic text-muted" style="font-size: 1.2rem;">0{idx + 1}</span>
+              <div>
+                <h2 class="serif" style="font-size: 1.24rem; margin-bottom: 6px;">{entry.data.title}</h2>
+                <p class="text-muted" style="font-size: 0.9rem; max-width: 660px;">{entry.data.description}</p>
+              </div>
+              <span class="num text-muted" style="font-size: 0.82rem; white-space: nowrap;">{entry.data.updatedDate.toISOString().slice(0, 10)}</span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .index-entry {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: baseline;
+    padding-block: 24px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .index-entry:hover h2 {
+    color: var(--olive);
+  }
+  @media (max-width: 720px) {
+    .index-entry {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
+</style>

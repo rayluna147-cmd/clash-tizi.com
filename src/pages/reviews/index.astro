@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getOverallRanking } from '../../data/rankings/engine';
+import { humanBrandReviews } from '../../data/reviews';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+const ranked = getOverallRanking();
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '深度评测', url: '/reviews/' },
+]);
+---
+
+<BaseLayout
+  title="机场深度评测｜2026 综合横评与单品牌报告｜Clash Tizi"
+  description="按实测排名持续更新各主流 Clash 机场品牌的独立评测、价格分析与优惠码。"
+  canonicalPath="/reviews/"
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>深度评测</span></nav>
+      <p class="section-kicker">Reviews · 已收录 {ranked.length} 家，持续更新</p>
+      <h1 class="page-header__title">独立评测与年度横评</h1>
+      <p class="page-header__lead">
+        按实际排名依次整理每家建档品牌的日常使用感受、套餐性价比与适用人群。
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <!-- Featured Long-Form Review Spread -->
+      <div class="review-lead-spread" style="padding-bottom: 48px; margin-bottom: 48px; border-bottom: 1px solid var(--ink);">
+        <a href="/reviews/2026-clash-ranking/" class="figure-frame" style="display: block;">
+          <div class="figure-frame__img-wrap">
+            <img src="/images/editorial-clash-plate.svg" alt="2026 热门 Clash 机场横评图解封面" loading="eager" />
+          </div>
+          <figcaption>Clash / Mihomo 架构图谱 · 万字完整横评</figcaption>
+        </a>
+        <div>
+          <p class="section-kicker" style="margin-bottom: 8px;">Feature · 2026-12-02</p>
+          <h2 class="serif" style="font-size: clamp(1.5rem, 2.6vw, 2.15rem); line-height: 1.3; margin-bottom: 14px;">
+            <a href="/reviews/2026-clash-ranking/">
+              2026 热门 Clash 机场实测排行榜与深度横评（持续更新）
+            </a>
+          </h2>
+          <p class="text-muted" style="font-size: 0.96rem; line-height: 1.85; margin-bottom: 22px;">
+            将当前已建档 {ranked.length} 家主流品牌的打折前月付价格、每月流量、优惠码与晚高峰体感逐项对比，讲清每一家的排名依据与适用边界。
+          </p>
+          <a href="/reviews/2026-clash-ranking/" class="btn-frame">阅读完整长文 →</a>
+        </div>
+      </div>
+
+      <!-- Individual Brand Reviews List -->
+      <div>
+        {ranked.map((r) => {
+          const b = r.brand;
+          const rev = humanBrandReviews[b.slug];
+          return (
+            <article class="rev-row">
+              <div class="serif-italic text-muted" style="font-size: 1.3rem;">0{r.rank}</div>
+              <div>
+                <h3 class="serif" style="font-size: 1.24rem; margin-bottom: 6px;">
+                  <a href={`/reviews/${b.slug}/`}>{b.brandName} 深度评测（2026）</a>
+                </h3>
+                <p class="text-muted" style="font-size: 0.9rem; line-height: 1.75; max-width: 640px;">
+                  {rev?.whyThisRank ?? b.introduction}
+                </p>
+              </div>
+              <div style="text-align: right;">
+                <div class="num" style="font-size: 0.9rem; margin-bottom: 8px;">
+                  ¥{b.pricing.startingMonthlyCny} / {b.traffic.minMonthlyGb}GB
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; align-items: center;">
+                  {rev?.couponCode && (
+                    <button type="button" class="coupon-inline" data-copy-code={rev.couponCode}>{rev.couponCode}</button>
+                  )}
+                  <a href={`/reviews/${b.slug}/`} class="link-underline" style="font-size: 0.86rem;">阅读评测 →</a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .review-lead-spread {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(28px, 4.5vw, 56px);
+    align-items: center;
+  }
+
+  .rev-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 220px;
+    gap: 20px;
+    align-items: start;
+    padding-block: 26px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  @media (max-width: 860px) {
+    .review-lead-spread,
+    .rev-row {
+      grid-template-columns: 1fr;
+    }
+    .rev-row > div:last-child {
+      text-align: left !important;
+    }
+    .rev-row > div:last-child > div:last-child {
+      justify-content: flex-start !important;
+    }
+  }
+</style>

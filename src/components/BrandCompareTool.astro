@@ -1,0 +1,140 @@
+---
+import { brands } from '../data/brands';
+import { computeCompositeScore } from '../data/rankings/engine';
+import { humanBrandReviews } from '../data/reviews';
+
+const compareBrands = brands.map((b) => ({
+  slug: b.slug,
+  brandName: b.brandName,
+  rank: humanBrandReviews[b.slug]?.rank ?? 0,
+  coupon: humanBrandReviews[b.slug]?.couponCode ?? '',
+  startingMonthly: b.pricing.startingMonthlyCny,
+  minGb: b.traffic.minMonthlyGb,
+  costPerGb: Number((b.pricing.startingMonthlyCny / Math.max(1, b.traffic.minMonthlyGb)).toFixed(3)),
+  routes: b.networkRoutes.join(' / '),
+  protocols: b.protocolSupport.join(', '),
+  clients: b.clientCompatibility.slice(0, 3).join(' · '),
+  score: computeCompositeScore(b, 'overall'),
+  updatedAt: b.updatedAt,
+}));
+---
+
+<div class="ed-compare" data-brand-compare>
+  <div class="ed-compare__bar">
+    <span class="serif-italic text-muted" style="font-size: 0.9rem;">Select 2–4 brands · 选择品牌：</span>
+    <div class="ed-compare__checks">
+      {compareBrands.map((b, idx) => (
+        <label class="ed-check">
+          <input type="checkbox" value={b.slug} checked={idx < 3} data-compare-toggle />
+          <span>{b.brandName}</span>
+        </label>
+      ))}
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table class="editorial-table" data-compare-table>
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script is:inline define:vars={{ compareBrands }}>
+  document.querySelectorAll('[data-brand-compare]').forEach((root) => {
+    const checkboxes = root.querySelectorAll('[data-compare-toggle]');
+    const table = root.querySelector('[data-compare-table]');
+    const thead = table?.querySelector('thead');
+    const tbody = table?.querySelector('tbody');
+
+    const render = () => {
+      const selectedSlugs = Array.from(checkboxes)
+        .filter((c) => c.checked)
+        .map((c) => c.value)
+        .slice(0, 4);
+
+      const items = selectedSlugs
+        .map((s) => compareBrands.find((b) => b.slug === s))
+        .filter(Boolean);
+
+      if (!thead || !tbody) return;
+      if (!items.length) {
+        thead.innerHTML = '';
+        tbody.innerHTML = '<tr><td class="text-muted">请至少勾选 1 个品牌进行对比。</td></tr>';
+        return;
+      }
+
+      thead.innerHTML = `
+        <tr>
+          <th style="width:140px;">对比项目</th>
+          ${items
+            .map((b) => `<th><a href="/brands/${b.slug}/" class="serif" style="font-size:1rem;color:var(--ink);">0${b.rank} ${b.brandName}</a></th>`)
+            .join('')}
+        </tr>
+      `;
+
+      const rows = [
+        ['综合参考分', (b) => `<span class="num text-olive">${b.score} / 10</span>`],
+        ['打折前月付', (b) => `<span class="num">¥${b.startingMonthly} / 月</span>`],
+        ['每月流量', (b) => `<span class="num">${b.minGb} GB</span>`],
+        ['折合单 GB', (b) => `<span class="num">¥${b.costPerGb}</span>`],
+        ['优惠码', (b) => `<button type="button" class="coupon-inline" data-copy-code="${b.coupon}">${b.coupon}</button>`],
+        ['线路资料', (b) => b.routes],
+        ['传输协议', (b) => `<span class="num" style="font-size:0.84rem;">${b.protocols}</span>`],
+        ['客户端支持', (b) => b.clients],
+        ['更新日期', (b) => `<span class="num text-muted">${b.updatedAt}</span>`],
+      ];
+
+      tbody.innerHTML = rows
+        .map(
+          ([label, fn]) => `
+          <tr>
+            <th scope="row">${label}</th>
+            ${items.map((b) => `<td>${fn(b)}</td>`).join('')}
+          </tr>
+        `
+        )
+        .join('');
+    };
+
+    checkboxes.forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const checked = Array.from(checkboxes).filter((c) => c.checked);
+        if (checked.length > 4) {
+          cb.checked = false;
+          return;
+        }
+        render();
+      });
+    });
+    render();
+  });
+</script>
+
+<style>
+  .ed-compare__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 18px;
+  }
+
+  .ed-compare__checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .ed-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .ed-check input {
+    accent-color: var(--olive);
+  }
+</style>

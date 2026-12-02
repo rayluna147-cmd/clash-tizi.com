@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600" fill="none" role="img" aria-label="Clash Tizi 跨境网络路由与节点示意图">
+  <rect width="480" height="600" fill="#F9F7EF"/>
+  <rect x="0.75" y="0.75" width="478.5" height="598.5" stroke="#C8C5B8" stroke-width="1.5"/>
+
+  <!-- Subtle architectural coordinate grid -->
+  <g stroke="#C8C5B8" stroke-opacity="0.45" stroke-width="0.8">
+    <line x1="40" y1="90" x2="440" y2="90"/>
+    <line x1="40" y1="210" x2="440" y2="210"/>
+    <line x1="40" y1="330" x2="440" y2="330"/>
+    <line x1="40" y1="450" x2="440" y2="450"/>
+    <line x1="140" y1="50" x2="140" y2="520"/>
+    <line x1="240" y1="50" x2="240" y2="520"/>
+    <line x1="340" y1="50" x2="340" y2="520"/>
+  </g>
+
+  <!-- Top editorial header -->
+  <text x="40" y="64" fill="#77776A" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="14">Plate I · Global Route Topology</text>
+  <text x="440" y="64" text-anchor="end" fill="#59634D" font-family="IBM Plex Mono, monospace" font-size="11">IEPL / BGP</text>
+
+  <!-- Concentric minimalist cartographic arcs -->
+  <circle cx="240" cy="290" r="158" stroke="#C8C5B8" stroke-width="1"/>
+  <circle cx="240" cy="290" r="114" stroke="#292920" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="4 6"/>
+  <circle cx="240" cy="290" r="68" stroke="#59634D" stroke-opacity="0.55" stroke-width="1.2"/>
+
+  <!-- Flowing submarine & overland route curves -->
+  <path d="M 96 340 C 150 260, 210 198, 344 190" stroke="#292920" stroke-width="1.4" fill="none"/>
+  <path d="M 96 340 C 175 352, 235 398, 366 362" stroke="#59634D" stroke-width="1.5" fill="none"/>
+  <path d="M 164 226 C 228 242, 286 284, 366 362" stroke="#59634D" stroke-width="1" stroke-dasharray="5 5" fill="none"/>
+  <path d="M 164 226 C 218 176, 284 176, 344 190" stroke="#292920" stroke-opacity="0.5" stroke-width="1" fill="none"/>
+
+  <!-- Node markers -->
+  <g>
+    <circle cx="96" cy="340" r="5" fill="#292920"/>
+    <text x="96" y="364" text-anchor="middle" fill="#292920" font-family="IBM Plex Mono, monospace" font-size="11">CN-BGP</text>
+
+    <circle cx="164" cy="226" r="4.5" fill="#59634D"/>
+    <text x="150" y="212" text-anchor="end" fill="#59634D" font-family="IBM Plex Mono, monospace" font-size="11">HKG</text>
+
+    <circle cx="240" cy="290" r="6" fill="#F9F7EF" stroke="#292920" stroke-width="1.6"/>
+    <circle cx="240" cy="290" r="2.2" fill="#59634D"/>
+    <text x="240" y="314" text-anchor="middle" fill="#77776A" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="13">Mihomo Core</text>
+
+    <circle cx="344" cy="190" r="4.5" fill="#292920"/>
+    <text x="356" y="194" fill="#292920" font-family="IBM Plex Mono, monospace" font-size="11">TYO</text>
+
+    <circle cx="366" cy="362" r="4.5" fill="#59634D"/>
+    <text x="378" y="366" fill="#59634D" font-family="IBM Plex Mono, monospace" font-size="11">SIN / US</text>
+  </g>
+
+  <!-- Bottom technical caption bar -->
+  <line x1="40" y1="518" x2="440" y2="518" stroke="#292920" stroke-width="1"/>
+  <text x="40" y="544" fill="#292920" font-family="Cormorant Garamond, Georgia, serif" font-size="18">Clash Tizi Route Study</text>
+  <text x="40" y="566" fill="#77776A" font-family="IBM Plex Mono, monospace" font-size="10.5">SHADOWSOCKS · TROJAN · VLESS · MIHOMO</text>
+</svg>

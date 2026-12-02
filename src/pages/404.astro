@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到（404）｜Clash Tizi"
+  description="请求的页面不存在或已迁移。"
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <section class="section" style="min-height: 60vh; display: flex; align-items: center;">
+    <div class="container container--narrow" style="text-align: center;">
+      <p class="serif-italic text-muted" style="font-size: 1.1rem; margin-bottom: 12px;">404 · Not Found</p>
+      <h1 class="serif" style="font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 18px;">未能找到该页面</h1>
+      <p class="text-muted" style="margin-bottom: 32px;">页面链接可能已更新，可返回首页或查阅品牌目录。</p>
+      <div style="display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; align-items: center;">
+        <a href="/" class="btn-frame">返回首页</a>
+        <a href="/brands/" class="link-underline">查看品牌目录</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

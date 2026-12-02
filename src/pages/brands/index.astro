@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getOverallRanking } from '../../data/rankings/engine';
+import { humanBrandReviews } from '../../data/reviews';
+import { buildBreadcrumbSchema, buildItemListSchema } from '../../utils/seo';
+
+const ranked = getOverallRanking();
+
+const jsonLd = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '品牌目录', url: '/brands/' },
+  ]),
+  buildItemListSchema(
+    'Clash Tizi 机场品牌目录',
+    ranked.map((r) => ({ name: r.brand.brandName, url: `/brands/${r.brand.slug}/`, description: r.brand.tagline }))
+  ),
+];
+---
+
+<BaseLayout
+  title="机场品牌目录｜价格、流量与 Clash 兼容性档案｜Clash Tizi"
+  description="浏览 Clash Tizi 整理的全部机场品牌目录，比较打折前月付价格、每月流量、线路架构与客户端兼容性。"
+  canonicalPath="/brands/"
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>品牌目录</span></nav>
+      <p class="section-kicker">Brand Directory · 当前已收录 {ranked.length} 家（持续扩充）</p>
+      <h1 class="page-header__title">机场品牌目录</h1>
+      <p class="page-header__lead">
+        按综合表现排列，记录各家打折前价格、每月流量、线路资料与 Clash 客户端支持情况。
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div style="border-top: 1px solid var(--ink);">
+        {ranked.map((r) => {
+          const b = r.brand;
+          const rev = humanBrandReviews[b.slug];
+          return (
+            <article class="dir-entry">
+              <div class="serif-italic text-muted" style="font-size: 1.3rem;">0{r.rank}</div>
+              <div style="display: flex; align-items: flex-start; gap: 16px;">
+                <img src={b.logo} alt={`${b.brandName} 标识`} width="44" height="44" loading="lazy" />
+                <div>
+                  <h2 class="serif" style="font-size: 1.24rem;">
+                    <a href={`/brands/${b.slug}/`}>{b.brandName}</a>
+                    <span class="serif-italic text-muted" style="font-size: 0.86rem; margin-left: 8px;">{b.englishName}</span>
+                  </h2>
+                  <p class="text-muted" style="font-size: 0.9rem; margin-top: 4px; max-width: 540px;">{b.tagline}</p>
+                  <p class="text-muted" style="font-size: 0.8rem; margin-top: 6px;">
+                    {b.networkRoutes.join(' / ')} · {b.clientCompatibility.slice(0, 3).join(' · ')}
+                  </p>
+                </div>
+              </div>
+              <div class="num" style="text-align: right;">
+                <div>¥{b.pricing.startingMonthlyCny} <span class="text-muted" style="font-size: 0.8rem;">/ 月 · {b.traffic.minMonthlyGb}GB</span></div>
+                <div class="text-muted" style="font-size: 0.78rem; margin-top: 4px;">评分 {r.compositeScore} · {b.updatedAt}</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 14px; justify-content: flex-end; flex-wrap: wrap;">
+                {rev?.couponCode && (
+                  <button type="button" class="coupon-inline" data-copy-code={rev.couponCode}>{rev.couponCode}</button>
+                )}
+                <a href={`/brands/${b.slug}/`} class="link-underline" style="font-size: 0.86rem;">查看详情</a>
+                <a href={`/reviews/${b.slug}/`} class="link-underline" style="font-size: 0.86rem;">评测</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .dir-entry {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1.5fr) 180px auto;
+    gap: 20px;
+    align-items: center;
+    padding-block: 24px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  @media (max-width: 960px) {
+    .dir-entry {
+      grid-template-columns: 32px 1fr;
+      gap: 10px 14px;
+    }
+    .dir-entry > div:nth-child(3) {
+      grid-column: 2;
+      text-align: left !important;
+    }
+    .dir-entry > div:nth-child(4) {
+      grid-column: 2;
+      justify-content: flex-start !important;
+    }
+  }
+</style>

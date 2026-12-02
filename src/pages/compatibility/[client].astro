@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { clientProfiles, compatibilityRecords } from '../../data/compatibility';
+import { brands } from '../../data/brands';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+export function getStaticPaths() {
+  return [
+    ...clientProfiles.map((c) => ({
+      params: { client: c.slug },
+      props: { mode: 'client', profile: c },
+    })),
+    {
+      params: { client: 'protocols' },
+      props: {
+        mode: 'protocols',
+        profile: {
+          slug: 'protocols',
+          name: '代理协议支持对照（Shadowsocks / Trojan / VLESS）',
+          platforms: ['Clash Verge Rev', 'FlClash', 'Mihomo 1.18+'],
+          core: 'Mihomo',
+          subscriptionFormats: ['Clash YAML', 'Mihomo YAML'],
+          protocols: ['Shadowsocks', 'Trojan', 'VLESS'],
+          summary: '列出各品牌使用的传输协议，以及是否需要 Mihomo 内核。',
+          status: '协议对照',
+        },
+      },
+    },
+  ];
+}
+
+const { mode, profile } = Astro.props;
+const { client } = Astro.params;
+const matchedRecords = mode === 'protocols'
+  ? compatibilityRecords
+  : compatibilityRecords.filter((r) => r.clientSlug === client || r.coreName.toLowerCase().includes(client!));
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '兼容性', url: '/compatibility/' },
+  { name: profile.name, url: `/compatibility/${client}/` },
+]);
+---
+
+<BaseLayout title={`${profile.name}｜Clash Tizi`} description={profile.summary} canonicalPath={`/compatibility/${client}/`} jsonLd={jsonLd}>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><a href="/compatibility/">兼容性</a><span>/</span><span>{profile.name}</span></nav>
+      <p class="section-kicker">Client & Protocol</p>
+      <h1 class="page-header__title">{profile.name}</h1>
+      <p class="page-header__lead">{profile.summary}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      {mode === 'protocols' ? (
+        <div class="table-scroll">
+          <table class="editorial-table">
+            <thead><tr><th>品牌</th><th>Shadowsocks</th><th>Trojan</th><th>VLESS</th><th>推荐内核</th></tr></thead>
+            <tbody>
+              {brands.map((b) => (
+                <tr>
+                  <td><a href={`/brands/${b.slug}/`} class="serif" style="font-size: 1.04rem;">{b.brandName}</a></td>
+                  <td>{b.protocolSupport.includes('Shadowsocks') ? '支持' : '—'}</td>
+                  <td>{b.protocolSupport.includes('Trojan') ? '支持' : '—'}</td>
+                  <td>{b.protocolSupport.includes('VLESS') ? '支持' : '—'}</td>
+                  <td class="text-muted">{b.protocolSupport.includes('VLESS') ? '推荐 Mihomo' : 'Clash / Mihomo 均可'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div class="table-scroll">
+          <table class="editorial-table">
+            <thead><tr><th>品牌</th><th>订阅格式</th><th>协议</th><th>状态</th><th>说明</th><th>日期</th></tr></thead>
+            <tbody>
+              {matchedRecords.map((r) => (
+                <tr>
+                  <td><a href={`/brands/${r.brandSlug}/`} class="serif" style="font-size: 1.04rem;">{r.brandName}</a></td>
+                  <td class="text-muted">{r.subscriptionFormat}</td>
+                  <td class="num" style="font-size: 0.82rem;">{r.protocolSupport.join(', ')}</td>
+                  <td class="text-olive">{r.compatibilityStatus}</td>
+                  <td class="text-muted" style="font-size: 0.86rem;">{r.notes}</td>
+                  <td class="num text-muted" style="font-size: 0.82rem;">{r.verifiedAt}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

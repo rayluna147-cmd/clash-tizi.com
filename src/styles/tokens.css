@@ -1,0 +1,28 @@
+:root {
+  /* V5.0 Reference-Driven Palette: Ivory Paper + Deep Ink + Muted Olive */
+  --bg-paper: #f2efe4;
+  --bg-paper-light: #f9f7ef;
+  --ink: #292920;
+  --ink-muted: #77776a;
+  --rule: #c8c5b8;
+  --rule-soft: rgba(200, 197, 184, 0.55);
+  --olive: #59634d;
+  --olive-hover: #434c39;
+  --olive-soft: rgba(89, 99, 77, 0.08);
+
+  /* Typography */
+  --font-serif-en: 'Cormorant Garamond', Georgia, serif;
+  --font-serif: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Layout */
+  --container-max: 1240px;
+  --reading-max: 720px;
+  --header-height: 80px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+}

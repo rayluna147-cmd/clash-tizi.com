@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { brands } from '../../data/brands';
+import { computeCompositeScore } from '../../data/rankings/engine';
+import { humanBrandReviews } from '../../data/reviews';
+import { buildBreadcrumbSchema, buildItemListSchema } from '../../utils/seo';
+
+export function getStaticPaths() {
+  return [
+    { params: { category: 'value' }, props: { scenario: 'value', title: '高性价比 Clash 机场推荐', desc: '综合每 GB 成本、晚高峰稳定度与客户端兼容性筛选。', answer: '¥18 档给到 100GB–120GB 的光年梯与极连云折算单价仅 ¥0.15–¥0.18/GB，适合绝大多数日常主力需求。' } },
+    { params: { category: 'cheap' }, props: { scenario: 'budget', title: '¥15 低预算 Clash 梯子推荐', desc: '适合预算严格控制在 15 元以内、每月用量低于 50GB 的轻度用户。', answer: '15 元档优先看晚高峰更利索的快狸（码 kl888），其次速界（码 sujie888）；需要 60GB 缓冲可看可信云（码 kxy80）。' } },
+    { params: { category: 'stable' }, props: { scenario: 'stable', title: '稳定专线 Clash 机场推荐', desc: '面向办公、开发与高频视频用户的晚高峰稳态品牌。', answer: '优先光年梯与极连云；若希望分散上游风险、配一条独立备线，可补充边缘节点（码 xk808）。' } },
+    { params: { category: 'beginner' }, props: { scenario: 'beginner', title: '新手 Clash 梯子推荐', desc: '一键导入 Clash Verge Rev 与 FlClash，月付低试错。', answer: '新手建议先安装 Clash Verge Rev 或 FlClash，再从光年梯或快狸的月付套餐开始试水。' } },
+    { params: { category: 'ai' }, props: { scenario: 'ai', title: 'ChatGPT / Claude / Gemini 梯子推荐', desc: '面向 AI 工具筛选日、新、美洁净落地节点。', answer: '使用 AI 工具请避开香港节点，实测光年梯、极连云与边缘节点在日/新/美节点表现较稳。' } },
+    { params: { category: 'multi-device' }, props: { scenario: 'multi-device', title: '多设备 Clash 机场推荐', desc: '面向手机、电脑、平板同时在线的 5 台设备配额方案。', answer: '光年梯、极连云与边缘节点均提供 5 台设备并发配额，覆盖个人日常多终端。' } },
+  ];
+}
+
+const { scenario, title, desc, answer } = Astro.props;
+const { category } = Astro.params;
+
+const matched = brands
+  .filter((b) => b.scenarios.includes(scenario as any))
+  .map((b) => ({ brand: b, score: computeCompositeScore(b, 'overall'), rev: humanBrandReviews[b.slug] }))
+  .sort((a, b) => b.score - a.score);
+
+const jsonLd = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '机场推荐', url: '/recommend/' },
+    { name: title, url: `/recommend/${category}/` },
+  ]),
+  buildItemListSchema(
+    title,
+    matched.map((m) => ({ name: m.brand.brandName, url: `/brands/${m.brand.slug}/`, description: m.brand.tagline }))
+  ),
+];
+---
+
+<BaseLayout title={`${title}｜Clash Tizi`} description={desc} canonicalPath={`/recommend/${category}/`} jsonLd={jsonLd}>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><a href="/recommend/">机场推荐</a><span>/</span><span>{title}</span></nav>
+      <p class="section-kicker">Scenario Guide</p>
+      <h1 class="page-header__title">{title}</h1>
+      <p class="page-header__lead">{desc}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="editorial-note">
+        <div class="editorial-note__label">Summary · 场景结论</div>
+        <p class="editorial-note__text">{answer}</p>
+      </div>
+
+      <div style="border-top: 1px solid var(--ink);">
+        {matched.map((item) => (
+          <article class="rec-row">
+            <div class="serif-italic text-muted" style="font-size: 1.3rem;">0{item.rev?.rank}</div>
+            <div>
+              <h2 class="serif" style="font-size: 1.25rem; margin-bottom: 6px;">
+                <a href={`/brands/${item.brand.slug}/`}>{item.brand.brandName}</a>
+              </h2>
+              <p class="text-muted" style="font-size: 0.92rem; line-height: 1.8; max-width: 620px; margin-bottom: 8px;">
+                {item.brand.introduction}
+              </p>
+              <p class="num text-muted" style="font-size: 0.84rem;">
+                打折前 ¥{item.brand.pricing.startingMonthlyCny}/月 · {item.brand.traffic.minMonthlyGb}GB · {item.brand.networkRoutes.join(' / ')}
+              </p>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
+              {item.rev?.couponCode && (
+                <button type="button" class="coupon-inline" data-copy-code={item.rev.couponCode}>{item.rev.couponCode}</button>
+              )}
+              <a
+                href={item.brand.promotionUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow sponsored"
+                class="btn-frame btn-frame--sm"
+              >
+                前往官网 ↗
+              </a>
+              <a href={`/reviews/${item.brand.slug}/`} class="link-underline" style="font-size: 0.84rem;">阅读评测</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .rec-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 170px;
+    gap: 20px;
+    padding-block: 26px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  @media (max-width: 800px) {
+    .rec-row {
+      grid-template-columns: 1fr;
+    }
+    .rec-row > div:last-child {
+      align-items: flex-start !important;
+    }
+  }
+</style>

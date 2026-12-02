@@ -1,0 +1,17 @@
+# CLASH TIZI® (clash-tizi.com) — 梯子档案局
+> 独立的中文 Clash 梯子推荐、机场品牌数据库、套餐价格排行榜与订阅兼容性查询平台。选择有依据，比较有数据。
+
+## Core Hubs
+- [首页｜梯子档案局](https://clash-tizi.com/): 平台总入口与数据地图
+- [梯子推荐中心](https://clash-tizi.com/recommend/): 按性价比、低预算、稳定、新手、AI、多设备分类推荐
+- [2026 客观排行榜](https://clash-tizi.com/ranking/): 公开五维权重算法，商业推广与客观排序隔离
+- [机场品牌数据库](https://clash-tizi.com/brands/): 建档机场品牌、套餐价格、线路与优缺点明细
+- [套餐对比与计算器](https://clash-tizi.com/compare/): 预算/流量/周期成本核算与多品牌对比
+- [Clash 兼容性中心](https://clash-tizi.com/compatibility/): 品牌 → 订阅格式 → 客户端 → Mihomo 内核 → 协议核验
+- [线路知识库](https://clash-tizi.com/network/): BGP、IEPL、IPLC、中转与直连技术解析
+- [选购指南](https://clash-tizi.com/guide/): 新手选购、预算分配与套餐周期决策
+- [技术词典](https://clash-tizi.com/wiki/): 节点倍率、代理协议、延迟测速与 DNS
+
+## Governance & Transparency
+- [编辑政策与评分方法](https://clash-tizi.com/editorial-policy/)
+- [推广合作披露](https://clash-tizi.com/affiliate-disclosure/)

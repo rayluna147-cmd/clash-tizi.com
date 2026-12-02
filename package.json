@@ -1,0 +1,26 @@
+{
+  "name": "clash-tizi",
+  "type": "module",
+  "version": "2.0.0",
+  "description": "CLASH TIZI®｜梯子档案局 — Clash 梯子推荐、机场品牌数据库、套餐价格排行榜与兼容性查询平台",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "check": "astro check",
+    "build": "astro build && npx pagefind --site dist",
+    "build:astro": "astro build",
+    "preview": "astro preview",
+    "indexnow": "node scripts/indexnow/submit.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.2.5",
+    "@astrojs/rss": "^4.0.11",
+    "@astrojs/sitemap": "^3.3.0",
+    "astro": "^5.7.10"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "pagefind": "^1.3.0",
+    "typescript": "^5.8.3"
+  }
+}

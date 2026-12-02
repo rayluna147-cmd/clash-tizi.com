@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+const allArticles = await getCollection('articles', ({ data }) => !data.draft);
+
+const categoryMeta: Record<string, { label: string; routePrefix: string }> = {
+  guide: { label: '选购指南', routePrefix: '/guide' },
+  network: { label: '线路知识', routePrefix: '/network' },
+  wiki: { label: '技术百科', routePrefix: '/wiki' },
+  reviews: { label: '年度横评', routePrefix: '/reviews' },
+  recommend: { label: '场景推荐', routePrefix: '/recommend' },
+};
+
+const articleItems = allArticles
+  .map((entry) => {
+    const slug = entry.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+    const meta = categoryMeta[entry.data.category] ?? { label: entry.data.sectionLabel, routePrefix: `/${entry.data.category}` };
+    return {
+      title: entry.data.title,
+      description: entry.data.description,
+      category: entry.data.category,
+      categoryLabel: meta.label,
+      href: `${meta.routePrefix}/${slug}/`,
+      date: entry.data.updatedDate.toISOString().slice(0, 10),
+      keywords: entry.data.keywords ?? [],
+      sortTime: entry.data.updatedDate.getTime(),
+    };
+  })
+  .sort((a, b) => b.sortTime - a.sortTime);
+
+// Include the AI Tools Guide as a featured knowledge item in the hub
+const allHubItems = [
+  ...articleItems,
+  {
+    title: '2026 AI 使用指南：ChatGPT、Claude、国内模型与 AI 中转站评测',
+    description: '整理 ChatGPT、Claude、Gemini、国内直连模型与 AI 中转站的使用差异、Clash 节点分流要点与避坑建议。',
+    category: 'guide',
+    categoryLabel: 'AI 指南',
+    href: '/ai/',
+    date: '2026-12-02',
+    keywords: ['ChatGPT', 'Claude', 'AI 中转站'],
+    sortTime: new Date('2026-12-02').getTime(),
+  },
+];
+
+const countGuide = allHubItems.filter((i) => i.category === 'guide').length;
+const countNetwork = allHubItems.filter((i) => i.category === 'network').length;
+const countWiki = allHubItems.filter((i) => i.category === 'wiki').length;
+const countReviews = allHubItems.filter((i) => i.category === 'reviews').length;
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '知识与指南', url: '/guide/' },
+]);
+---
+
+<BaseLayout
+  title="知识与指南｜全部万字教程、线路知识、技术百科与深度横评｜Clash Tizi"
+  description="汇总 Clash Tizi 全站所有深度长文：新手选购指南、预算与周期决策、IEPL/IPLC/BGP 线路知识、代理协议与 DNS 技术百科、AI 使用指南及年度横评。"
+  canonicalPath="/guide/"
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>知识与指南</span></nav>
+      <p class="section-kicker">Guides &amp; Notes · 全站共收录 {allHubItems.length} 篇深度长文</p>
+      <h1 class="page-header__title">知识与指南</h1>
+      <p class="page-header__lead">
+        集中收录本站全部选购指南、IEPL/IPLC/BGP 线路科普、协议与 DNS 技术百科、AI 工具指南及年度横评长文，点击下方分类即可按主题筛选。
+      </p>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 22px; margin-top: 24px;" data-guide-tabs>
+        <button type="button" class="tab-link is-active" data-cat-filter="all">全部文章 ({allHubItems.length})</button>
+        <button type="button" class="tab-link" data-cat-filter="guide">选购与 AI 指南 ({countGuide})</button>
+        <button type="button" class="tab-link" data-cat-filter="network">线路知识 ({countNetwork})</button>
+        <button type="button" class="tab-link" data-cat-filter="wiki">技术百科 ({countWiki})</button>
+        <button type="button" class="tab-link" data-cat-filter="reviews">年度横评 ({countReviews})</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div style="border-top: 1px solid var(--ink);" id="guide-article-list">
+        {allHubItems.map((item, idx) => (
+          <a href={item.href} class="index-entry" data-item-cat={item.category}>
+            <span class="serif-italic text-muted" style="font-size: 1.15rem;">
+              {String(idx + 1).padStart(2, '0')}
+            </span>
+            <div>
+              <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
+                <h2 class="serif" style="font-size: 1.24rem;">{item.title}</h2>
+              </div>
+              <p class="text-muted" style="font-size: 0.9rem; max-width: 700px; line-height: 1.75;">
+                {item.description}
+              </p>
+              {item.keywords.length > 0 && (
+                <p class="text-muted" style="font-size: 0.78rem; margin-top: 8px;">
+                  关键词：{item.keywords.slice(0, 4).join(' · ')}
+                </p>
+              )}
+            </div>
+            <div style="text-align: right; white-space: nowrap;">
+              <div class="text-olive" style="font-size: 0.8rem; margin-bottom: 4px;">{item.categoryLabel}</div>
+              <div class="num text-muted" style="font-size: 0.8rem;">{item.date}</div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    const tabsWrap = document.querySelector('[data-guide-tabs]');
+    const entries = document.querySelectorAll('#guide-article-list [data-item-cat]');
+    if (tabsWrap && entries.length) {
+      tabsWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat-filter]');
+        if (!btn) return;
+        const filter = btn.getAttribute('data-cat-filter');
+        tabsWrap.querySelectorAll('[data-cat-filter]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        let visibleIdx = 0;
+        entries.forEach((el) => {
+          const match = filter === 'all' || el.getAttribute('data-item-cat') === filter;
+          el.style.display = match ? '' : 'none';
+          if (match) {
+            visibleIdx += 1;
+            const numEl = el.querySelector('.serif-italic');
+            if (numEl) numEl.textContent = String(visibleIdx).padStart(2, '0');
+          }
+        });
+      });
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .index-entry {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 110px;
+    gap: 20px;
+    align-items: start;
+    padding-block: 24px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .index-entry:hover h2 {
+    color: var(--olive);
+  }
+  @media (max-width: 720px) {
+    .index-entry {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .index-entry > div:last-child {
+      text-align: left !important;
+      display: flex;
+      gap: 12px;
+    }
+  }
+</style>

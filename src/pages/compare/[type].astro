@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PlanCalculator from '../../components/PlanCalculator.astro';
+import { plans, getCostPerGb } from '../../data/plans';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+export function getStaticPaths() {
+  return [
+    { params: { type: 'monthly' }, props: { title: '月付机场套餐比较', filter: 'monthly', desc: '比较不同品牌的月付价格、每月流量及使用限制。' } },
+    { params: { type: 'yearly' }, props: { title: '年付机场套餐参考', filter: 'yearly', desc: '比较主要品牌的参考年付总价与折合月均支出。' } },
+    { params: { type: 'lifetime' }, props: { title: '一次性不限时套餐说明', filter: 'lifetime', desc: '关于一次性不限时套餐的说明与月付替代参考。' } },
+    { params: { type: 'traffic' }, props: { title: '100GB+ 大流量套餐比较', filter: 'traffic', desc: '筛选基础月流量在 100GB 及以上的套餐。' } },
+    { params: { type: 'value' }, props: { title: '单 GB 成本排序比较', filter: 'value', desc: '按每 GB 折算成本从低到高排列全部档位。' } },
+  ];
+}
+
+const { title, filter, desc } = Astro.props;
+const { type } = Astro.params;
+
+const list = plans
+  .filter((p) => {
+    if (filter === 'monthly' || filter === 'yearly' || filter === 'lifetime') return p.billingCycle === filter;
+    if (filter === 'traffic') return p.trafficAmountGb >= 100;
+    return true;
+  })
+  .map((p) => ({ ...p, costPerGb: getCostPerGb(p) }))
+  .sort((a, b) => a.costPerGb - b.costPerGb);
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '套餐对比', url: '/compare/' },
+  { name: title, url: `/compare/${type}/` },
+]);
+---
+
+<BaseLayout title={`${title}｜Clash Tizi`} description={desc} canonicalPath={`/compare/${type}/`} jsonLd={jsonLd}>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><a href="/compare/">套餐对比</a><span>/</span><span>{title}</span></nav>
+      <p class="section-kicker">Comparison</p>
+      <h1 class="page-header__title">{title}</h1>
+      <p class="page-header__lead">{desc}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 48px;">
+      {list.length > 0 ? (
+        <div class="table-scroll">
+          <table class="editorial-table">
+            <thead>
+              <tr><th>品牌</th><th>套餐</th><th>打折前标价</th><th>流量</th><th>折合单 GB</th><th>优惠码</th><th>详情</th></tr>
+            </thead>
+            <tbody>
+              {list.map((p) => (
+                <tr>
+                  <td class="serif" style="font-size: 1.04rem;">{p.brandName}</td>
+                  <td>{p.planName}</td>
+                  <td class="num">¥{p.price}</td>
+                  <td class="num">{p.trafficAmountGb} GB</td>
+                  <td class="num text-muted">¥{p.costPerGb}</td>
+                  <td>{p.discountCode && <button type="button" class="coupon-inline" data-copy-code={p.discountCode}>{p.discountCode}</button>}</td>
+                  <td><a href={`/brands/${p.brandSlug}/`} class="link-underline" style="font-size: 0.84rem;">查看 →</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div class="editorial-note">
+          <p class="editorial-note__text">当前建档品牌主要提供月付和年付参考档位，可在下方按预算筛选。</p>
+        </div>
+      )}
+
+      <PlanCalculator />
+    </div>
+  </section>
+</BaseLayout>

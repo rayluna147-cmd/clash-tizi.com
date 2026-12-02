@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F7F6F2"/>
+  <rect x="44" y="44" width="1112" height="542" stroke="#E3E0D8" stroke-width="1.5"/>
+  <rect x="88" y="88" width="12" height="12" rx="6" fill="#A65E45"/>
+  <text x="114" y="99" fill="#77776F" font-family="system-ui, sans-serif" font-size="16" letter-spacing="2">CLASH TIZI · 独立选型与品牌评测</text>
+  <text x="88" y="268" fill="#242520" font-family="Georgia, serif" font-weight="600" font-size="78" letter-spacing="-1">CLASH TIZI</text>
+  <text x="88" y="344" fill="#242520" font-family="'Noto Sans SC', system-ui, sans-serif" font-weight="600" font-size="34">机场怎么选，先把套餐和兼容性看清楚。</text>
+  <text x="88" y="400" fill="#77776F" font-family="'Noto Sans SC', system-ui, sans-serif" font-size="21">品牌资料 · 套餐价格对比 · Clash / Mihomo 订阅兼容性 · 深度评测</text>
+  <line x1="88" y1="458" x2="540" y2="458" stroke="#E3E0D8" stroke-width="1.5"/>
+  <text x="88" y="502" fill="#A65E45" font-family="monospace" font-size="18">https://clash-tizi.com</text>
+  <!-- Editorial architectural rings -->
+  <circle cx="930" cy="315" r="145" fill="#EDEAE3"/>
+  <circle cx="930" cy="315" r="102" stroke="#242520" stroke-width="1.2" stroke-opacity="0.22"/>
+  <circle cx="930" cy="315" r="56" stroke="#A65E45" stroke-width="1.5"/>
+  <circle cx="930" cy="315" r="7" fill="#A65E45"/>
+  <line x1="785" y1="315" x2="1075" y2="315" stroke="#242520" stroke-width="1" stroke-opacity="0.14"/>
+  <line x1="930" y1="170" x2="930" y2="460" stroke="#242520" stroke-width="1" stroke-opacity="0.14"/>
+</svg>

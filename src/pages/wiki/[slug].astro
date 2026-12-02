@@ -1,0 +1,38 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('articles', ({ data }) => !data.draft && data.category === 'wiki');
+  return entries.map((entry) => {
+    const slug = entry.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+    return {
+      params: { slug },
+      props: { entry, slug },
+    };
+  });
+}
+
+const { entry, slug } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  sectionLabel="技术词典"
+  sectionHref="/wiki/"
+  canonicalPath={`/wiki/${slug}/`}
+  pubDate={entry.data.pubDate}
+  updatedDate={entry.data.updatedDate}
+  author={entry.data.author}
+  keywords={entry.data.keywords}
+  coreQuestion={entry.data.coreQuestion}
+  directAnswer={entry.data.directAnswer}
+  keyFacts={entry.data.keyFacts}
+  relatedBrands={entry.data.relatedBrands}
+  sources={entry.data.sources}
+  headings={headings}
+>
+  <Content />
+</ArticleLayout>

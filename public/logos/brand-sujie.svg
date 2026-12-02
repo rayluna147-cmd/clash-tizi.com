@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <rect width="80" height="80" fill="#F9F7EF"/>
+  <rect x="0.75" y="0.75" width="78.5" height="78.5" stroke="#C8C5B8" stroke-width="1.5"/>
+  <text x="40" y="46" text-anchor="middle" fill="#292920" font-family="'Noto Serif SC', 'Songti SC', Georgia, serif" font-weight="500" font-size="28">速</text>
+  <text x="40" y="66" text-anchor="middle" fill="#77776A" font-family="Georgia, serif" font-style="italic" font-size="11">04</text>
+</svg>

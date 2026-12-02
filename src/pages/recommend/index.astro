@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getOverallRanking } from '../../data/rankings/engine';
+import { humanBrandReviews } from '../../data/reviews';
+import { buildBreadcrumbSchema, buildItemListSchema } from '../../utils/seo';
+
+const ranked = getOverallRanking();
+const categories = [
+  { slug: 'value', title: '高性价比推荐', desc: '综合单 GB 成本、晚高峰稳定度与 Clash 兼容性的主力档位。' },
+  { slug: 'cheap', title: '¥15 低预算推荐', desc: '适合轻度查资料、学生党与备用通道的低门槛月付方案。' },
+  { slug: 'stable', title: '高稳定性专线', desc: '面向办公、开发与晚高峰低抖动需求的专线与稳态品牌。' },
+  { slug: 'beginner', title: '新手入门推荐', desc: '一键导入 Clash Verge Rev / FlClash，按月付费低试错。' },
+  { slug: 'ai', title: 'AI 工具使用场景', desc: '面向 ChatGPT、Claude 与 Gemini 常用洁净地区节点。' },
+  { slug: 'multi-device', title: '多设备协同', desc: '适合手机、电脑、平板同时在线的 5 台设备配额方案。' },
+];
+
+const jsonLd = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '机场推荐', url: '/recommend/' },
+  ]),
+  buildItemListSchema(
+    '2026 Clash 机场推荐',
+    ranked.map((r) => ({ name: r.brand.brandName, url: `/brands/${r.brand.slug}/`, description: r.brand.tagline }))
+  ),
+];
+---
+
+<BaseLayout
+  title="2026 Clash 机场推荐｜按预算与使用场景选型｜Clash Tizi"
+  description="按性价比、15元低预算、高稳定性、新手入门、AI 工具与多设备场景整理 2026 Clash 机场推荐。"
+  canonicalPath="/recommend/"
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>机场推荐</span></nav>
+      <p class="section-kicker">Recommendations · 2026</p>
+      <h1 class="page-header__title">Clash 机场推荐与场景选型</h1>
+      <p class="page-header__lead">
+        查看不同使用场景下的合适品牌，对比打折前月付价格、每月流量与可用优惠码。
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="editorial-note">
+        <div class="editorial-note__label">Selection Principle · 选型建议</div>
+        <p class="editorial-note__text">
+          首次使用一律建议先按月付费验证晚高峰表现；客户端优先安装基于 Mihomo 内核的 Clash Verge Rev 或 FlClash；重要办公场景建议保留两家不同线路背景的服务互为备用。
+        </p>
+      </div>
+
+      <h2 class="serif" style="font-size: 1.4rem; margin-bottom: 16px;">按场景浏览</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 36px; border-top: 1px solid var(--ink); margin-bottom: 56px;">
+        {categories.map((c, idx) => (
+          <a href={`/recommend/${c.slug}/`} style="padding-block: 20px; border-bottom: 1px solid var(--rule-soft); display: block;">
+            <span class="serif-italic text-muted" style="font-size: 0.9rem;">0{idx + 1}</span>
+            <h3 class="serif" style="font-size: 1.16rem; margin: 4px 0 6px;">{c.title}</h3>
+            <p class="text-muted" style="font-size: 0.88rem;">{c.desc}</p>
+          </a>
+        ))}
+      </div>
+
+      <h2 class="serif" style="font-size: 1.4rem; margin-bottom: 16px;">2026 综合推荐总表</h2>
+      <div class="table-scroll">
+        <table class="editorial-table">
+          <thead>
+            <tr><th>排名</th><th>品牌</th><th>评分</th><th>打折前月付</th><th>每月流量</th><th>优惠码</th><th>详情</th></tr>
+          </thead>
+          <tbody>
+            {ranked.map((r) => {
+              const rev = humanBrandReviews[r.brand.slug];
+              return (
+                <tr>
+                  <td class="serif-italic text-muted">0{r.rank}</td>
+                  <td><a href={`/brands/${r.brand.slug}/`} class="serif" style="font-size: 1.05rem;">{r.brand.brandName}</a></td>
+                  <td class="num text-olive">{r.compositeScore}</td>
+                  <td class="num">¥{r.brand.pricing.startingMonthlyCny} / 月</td>
+                  <td class="num">{r.brand.traffic.minMonthlyGb} GB</td>
+                  <td>{rev?.couponCode && <button type="button" class="coupon-inline" data-copy-code={rev.couponCode}>{rev.couponCode}</button>}</td>
+                  <td><a href={`/reviews/${r.brand.slug}/`} class="link-underline" style="font-size: 0.84rem;">评测 →</a></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getOverallRanking, RANKING_WEIGHTS } from '../../data/rankings/engine';
+import { humanBrandReviews } from '../../data/reviews';
+import { buildBreadcrumbSchema, buildItemListSchema } from '../../utils/seo';
+
+const ranked = getOverallRanking();
+const subRankings = [
+  { href: '/ranking/monthly/', label: '月付排行' },
+  { href: '/ranking/yearly/', label: '年付排行' },
+  { href: '/ranking/value/', label: '性价比排行' },
+  { href: '/ranking/traffic/', label: '大流量排行' },
+];
+
+const jsonLd = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '排行榜', url: '/ranking/' },
+  ]),
+  buildItemListSchema(
+    '2026 Clash 机场排行榜',
+    ranked.map((r) => ({ name: `${r.rank}. ${r.brand.brandName}`, url: `/brands/${r.brand.slug}/`, description: r.rationale }))
+  ),
+];
+---
+
+<BaseLayout
+  title="2026 Clash 机场排行榜｜价格、流量与综合评分｜Clash Tizi"
+  description="公开评分维度的 2026 Clash 机场排行榜，按套餐性价比、流量、客户端兼容性与晚高峰稳态排序。"
+  canonicalPath="/ranking/"
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>排行榜</span></nav>
+      <p class="section-kicker">Rankings · 2026</p>
+      <h1 class="page-header__title">2026 Clash 机场综合排行榜</h1>
+      <p class="page-header__lead">
+        综合考量价格性价比（{RANKING_WEIGHTS.overall.priceValue * 100}%）、流量灵活度（{RANKING_WEIGHTS.overall.trafficFlexibility * 100}%）、兼容性（{RANKING_WEIGHTS.overall.compatibility * 100}%）、线路资料（{RANKING_WEIGHTS.overall.routeDocs * 100}%）与档案完整度（{RANKING_WEIGHTS.overall.dataCompleteness * 100}%）。
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 22px;">
+        <a href="/ranking/" class="tab-link is-active">综合总榜</a>
+        {subRankings.map((s) => (
+          <a href={s.href} class="tab-link">{s.label}</a>
+        ))}
+        <a href="/reviews/2026-clash-ranking/" class="link-underline" style="font-size: 0.88rem;">阅读排名详细说明 →</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div style="display: flex; justify-content: flex-end; gap: 18px; flex-wrap: wrap; margin-bottom: 18px;" data-rank-sorter>
+        <button type="button" class="tab-link is-active" data-sort="score">按综合评分</button>
+        <button type="button" class="tab-link" data-sort="price">按价格从低到高</button>
+        <button type="button" class="tab-link" data-sort="gb">按流量从高到低</button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="editorial-table" id="ranking-table">
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>品牌</th>
+              <th>综合评分</th>
+              <th>打折前月付</th>
+              <th>每月流量</th>
+              <th>优惠码</th>
+              <th>更新日期</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ranked.map((r) => {
+              const rev = humanBrandReviews[r.brand.slug];
+              return (
+                <tr
+                  data-score={r.compositeScore}
+                  data-price={r.brand.pricing.startingMonthlyCny}
+                  data-gb={r.brand.traffic.minMonthlyGb}
+                >
+                  <td class="serif-italic text-muted" style="font-size: 1.15rem;">0{r.rank}</td>
+                  <td>
+                    <a href={`/brands/${r.brand.slug}/`} class="serif" style="font-size: 1.06rem;">{r.brand.brandName}</a>
+                  </td>
+                  <td class="num text-olive">{r.compositeScore}</td>
+                  <td class="num">¥{r.brand.pricing.startingMonthlyCny} / 月</td>
+                  <td class="num">{r.brand.traffic.minMonthlyGb} GB</td>
+                  <td>
+                    {rev?.couponCode && (
+                      <button type="button" class="coupon-inline" data-copy-code={rev.couponCode}>{rev.couponCode}</button>
+                    )}
+                  </td>
+                  <td class="num text-muted" style="font-size: 0.82rem;">{r.brand.updatedAt}</td>
+                  <td>
+                    <a href={`/reviews/${r.brand.slug}/`} class="link-underline" style="font-size: 0.84rem; margin-right: 12px;">评测</a>
+                    <a
+                      href={r.brand.promotionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow sponsored"
+                      class="link-underline"
+                      style="font-size: 0.84rem;"
+                    >
+                      官网 ↗
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    const sorter = document.querySelector('[data-rank-sorter]');
+    const tbody = document.querySelector('#ranking-table tbody');
+    if (sorter && tbody) {
+      sorter.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sort]');
+        if (!btn) return;
+        const mode = btn.getAttribute('data-sort');
+        sorter.querySelectorAll('[data-sort]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        rows.sort((a, b) => {
+          if (mode === 'price') return Number(a.dataset.price) - Number(b.dataset.price);
+          if (mode === 'gb') return Number(b.dataset.gb) - Number(a.dataset.gb);
+          return Number(b.dataset.score) - Number(a.dataset.score);
+        });
+        rows.forEach((row, idx) => {
+          row.children[0].textContent = `0${idx + 1}`;
+          tbody.appendChild(row);
+        });
+      });
+    }
+  </script>
+</BaseLayout>

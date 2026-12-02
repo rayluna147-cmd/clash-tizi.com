@@ -1,0 +1,184 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { buildArticleSchema, buildBreadcrumbSchema } from '../utils/seo';
+import { getBrandBySlug } from '../data/brands';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  sectionLabel: string;
+  sectionHref: string;
+  canonicalPath: string;
+  pubDate: Date;
+  updatedDate: Date;
+  author?: string;
+  keywords?: string[];
+  coreQuestion?: string;
+  directAnswer?: string;
+  keyFacts?: string[];
+  relatedBrands?: string[];
+  sources?: string[];
+  headings?: Heading[];
+  coverImage?: string;
+  coverCaption?: string;
+}
+
+const {
+  title,
+  description,
+  sectionLabel,
+  sectionHref,
+  canonicalPath,
+  pubDate,
+  updatedDate,
+  author = 'Clash Tizi 编辑部',
+  keywords = [],
+  coreQuestion,
+  directAnswer,
+  keyFacts = [],
+  relatedBrands = [],
+  sources = [],
+  headings = [],
+  coverImage = '/images/editorial-clash-plate.svg',
+  coverCaption = 'Clash / Mihomo 客户端与跨境线路架构示意图',
+} = Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth === 2);
+const pubIso = pubDate.toISOString().split('T')[0];
+const updIso = updatedDate.toISOString().split('T')[0];
+
+const linkedBrands = relatedBrands
+  .map((slug) => getBrandBySlug(slug))
+  .filter((b): b is NonNullable<typeof b> => Boolean(b));
+
+const jsonLd = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: sectionLabel, url: sectionHref },
+    { name: title, url: canonicalPath },
+  ]),
+  buildArticleSchema({
+    title,
+    description,
+    url: canonicalPath,
+    pubDate: pubDate.toISOString(),
+    updatedDate: updatedDate.toISOString(),
+    author,
+    keywords,
+  }),
+];
+---
+
+<BaseLayout
+  title={`${title}｜Clash Tizi`}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  ogImage={coverImage}
+  pubDate={pubDate.toISOString()}
+  updatedDate={updatedDate.toISOString()}
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <a href={sectionHref}>{sectionLabel}</a>
+        <span>/</span>
+        <span>正文</span>
+      </nav>
+
+      <p class="section-kicker">{sectionLabel} · 更新于 {updIso} · {author}</p>
+      <h1 class="page-header__title">{title}</h1>
+      <p class="page-header__lead">{description}</p>
+    </div>
+  </header>
+
+  <div class="container magazine-layout">
+    <aside class="magazine-toc" aria-label="文章章节索引">
+      <p class="magazine-toc__label">Contents</p>
+      <ul class="magazine-toc__list">
+        {tocHeadings.map((h) => (
+          <li><a href={`#${h.slug}`}>{h.text}</a></li>
+        ))}
+      </ul>
+    </aside>
+
+    <article class="prose">
+      <figure class="figure-frame" style="margin-bottom: 36px;">
+        <div class="figure-frame__img-wrap">
+          <img src={coverImage} alt={title} loading="eager" />
+        </div>
+        <figcaption>{coverCaption}</figcaption>
+      </figure>
+
+      {(coreQuestion || directAnswer) && (
+        <div class="editorial-note">
+          <div class="editorial-note__label">Editorial Summary</div>
+          {coreQuestion && <p style="font-family: var(--font-serif); font-size: 1.04rem; margin-bottom: 8px;">{coreQuestion}</p>}
+          {directAnswer && <p class="editorial-note__text" style="margin-bottom: 0;">{directAnswer}</p>}
+          {keyFacts.length > 0 && (
+            <p class="text-muted" style="font-size: 0.84rem; margin-top: 10px; margin-bottom: 0;">
+              要点：{keyFacts.join(' · ')}
+            </p>
+          )}
+        </div>
+      )}
+
+      <slot />
+
+      {sources.length > 0 && (
+        <div style="margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--rule);">
+          <p class="serif-italic text-muted" style="font-size: 0.9rem; margin-bottom: 8px;">Sources & Notes · 资料来源</p>
+          <ul class="text-muted" style="font-size: 0.86rem; margin: 0;">
+            {sources.map((src) => <li>{src}</li>)}
+          </ul>
+        </div>
+      )}
+    </article>
+
+    <aside class="magazine-meta-col" aria-label="关联品牌与信息">
+      <div class="meta-block">
+        <p class="meta-block__title">Publication</p>
+        <p class="text-muted" style="line-height: 1.7;">
+          发布日期：{pubIso}<br />
+          修订日期：{updIso}<br />
+          撰文：{author}
+        </p>
+      </div>
+
+      {linkedBrands.length > 0 && (
+        <div class="meta-block">
+          <p class="meta-block__title">Mentioned Brands</p>
+          <div style="display: grid; gap: 10px;">
+            {linkedBrands.slice(0, 6).map((b) => (
+              <a
+                href={`/brands/${b.slug}/`}
+                style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--rule-soft);"
+              >
+                <span class="serif" style="font-size: 0.98rem;">{b.brandName}</span>
+                <span class="num text-muted" style="font-size: 0.8rem;">¥{b.pricing.startingMonthlyCny} / {b.traffic.minMonthlyGb}GB</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div class="meta-block">
+        <p class="meta-block__title">Further Reading</p>
+        <div style="display: grid; gap: 8px;">
+          <a href="/compare/" class="link-underline" style="font-size: 0.86rem;">套餐价格比较</a>
+          <a href="/ranking/" class="link-underline" style="font-size: 0.86rem;">2026 综合排行榜</a>
+          <a href="/compatibility/" class="link-underline" style="font-size: 0.86rem;">订阅兼容性查询</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

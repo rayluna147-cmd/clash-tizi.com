@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CompatibilityMap from '../../components/CompatibilityMap.astro';
+import { clientProfiles, compatibilityRecords } from '../../data/compatibility';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '订阅兼容性', url: '/compatibility/' },
+]);
+---
+
+<BaseLayout
+  title="Clash 与 Mihomo 订阅兼容性查询｜Clash Tizi"
+  description="查询各机场品牌的 Clash YAML 订阅格式、客户端支持状态与代理协议对照。"
+  canonicalPath="/compatibility/"
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>兼容性</span></nav>
+      <p class="section-kicker">Compatibility</p>
+      <h1 class="page-header__title">Clash / Mihomo 订阅兼容性</h1>
+      <p class="page-header__lead">
+        区分订阅格式、客户端软件、内核与代理协议，在购买前确认设备兼容情况。
+      </p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container" style="display: grid; gap: 52px;">
+      <div>
+        <h2 class="serif" style="font-size: 1.4rem; margin-bottom: 18px;">按品牌查询兼容关系</h2>
+        <CompatibilityMap />
+      </div>
+
+      <div>
+        <h2 class="serif" style="font-size: 1.4rem; margin-bottom: 16px;">常见客户端说明</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 36px; border-top: 1px solid var(--ink);">
+          {clientProfiles.map((c) => (
+            <a href={`/compatibility/${c.slug}/`} style="padding-block: 20px; border-bottom: 1px solid var(--rule-soft); display: block;">
+              <p class="serif-italic text-muted" style="font-size: 0.86rem;">{c.core}</p>
+              <h3 class="serif" style="font-size: 1.12rem; margin: 4px 0 6px;">{c.name}</h3>
+              <p class="text-muted" style="font-size: 0.86rem;">{c.summary}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h2 class="serif" style="font-size: 1.4rem; margin-bottom: 16px;">核验记录汇总</h2>
+        <div class="table-scroll">
+          <table class="editorial-table">
+            <thead>
+              <tr><th>品牌</th><th>客户端</th><th>内核</th><th>订阅格式</th><th>协议</th><th>状态</th><th>日期</th></tr>
+            </thead>
+            <tbody>
+              {compatibilityRecords.map((r) => (
+                <tr>
+                  <td><a href={`/brands/${r.brandSlug}/`} class="serif" style="font-size: 1.02rem;">{r.brandName}</a></td>
+                  <td>{r.clientName}</td>
+                  <td class="num">{r.coreName}</td>
+                  <td class="text-muted">{r.subscriptionFormat}</td>
+                  <td class="num" style="font-size: 0.82rem;">{r.protocolSupport.join(', ')}</td>
+                  <td class="text-olive">{r.compatibilityStatus}</td>
+                  <td class="num text-muted" style="font-size: 0.82rem;">{r.verifiedAt}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

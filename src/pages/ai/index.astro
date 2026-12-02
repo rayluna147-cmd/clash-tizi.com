@@ -1,0 +1,221 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getOverallRanking } from '../../data/rankings/engine';
+import { humanBrandReviews } from '../../data/reviews';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+const aiBrands = getOverallRanking().filter((r) => r.brand.scenarios.includes('ai'));
+
+const overseasModels = [
+  {
+    name: 'ChatGPT (OpenAI)',
+    strengths: '综合能力均衡、多模态语音与联网搜索成熟，适合日常全场景提问与资料整理。',
+    networkReq: '需海外网络，避开香港节点；推荐固定日本、新加坡或美国节点，减少频繁换 IP 触发验证。',
+    payment: '海外卡 / App Store 礼品卡，或通过可信 API 中转站按量调用。',
+  },
+  {
+    name: 'Claude (Anthropic)',
+    strengths: '代码编写、长文本逻辑与自然中文写作表现突出，程序员与文字工作者高频主力。',
+    networkReq: '风控最严格，严禁使用香港或高并发机房 IP；优先美、英、日洁净落地节点并保持区域一致。',
+    payment: '海外卡 / 苹果内购，或接入官方 API / 稳定中转站配合桌面客户端。',
+  },
+  {
+    name: 'Gemini (Google)',
+    strengths: '超长上下文窗口、多模态理解强，与 Google 搜索和 Workspace 生态深度融合。',
+    networkReq: '避开香港节点，日本、新加坡、台湾或美国节点均可顺畅访问。',
+    payment: 'Google One 订阅或 Google AI Studio 免费/按量额度。',
+  },
+  {
+    name: 'Cursor / AI 编程工具',
+    strengths: '深度集成代码库补全与多文件编辑，大幅缩短开发调试周期。',
+    networkReq: '对长连接低抖动要求高，建议在 Clash Verge Rev 开启 TUN 模式并使用 IEPL 专线节点。',
+    payment: '月付订阅或自定义 API Key 接入。',
+  },
+];
+
+const domesticModels = [
+  { name: 'DeepSeek（深度求索）', access: '国内直连免费/低价 API', highlight: '推理与编程能力突出，中文理解自然，API 价格极低。' },
+  { name: '通义千问 (Qwen)', access: '国内直连', highlight: '开源与商用版本齐全，长文档处理与代码助手表现稳健。' },
+  { name: 'Kimi（月之暗面）', access: '国内直连', highlight: '擅长超长文档、论文与网页资料快速总结。' },
+  { name: '智谱清言 (GLM)', access: '国内直连', highlight: '中文办公写作、工具调用与国内 API 生态成熟。' },
+];
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: 'AI 工具指南', url: '/ai/' },
+]);
+---
+
+<BaseLayout
+  title="2026 AI 使用指南：ChatGPT、Claude、国内模型与 AI 中转站评测｜Clash Tizi"
+  description="整理 2026 年 ChatGPT、Claude、Gemini、国内大模型与 AI API 中转站的使用差异、网络节点避坑要点与适配 Clash 机场清单。"
+  canonicalPath="/ai/"
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>AI 工具指南</span></nav>
+      <p class="section-kicker">AI Tools Guide · 2026 实用指南</p>
+      <h1 class="page-header__title">2026 AI 使用指南：ChatGPT、Claude、国内模型与 AI 中转站评测</h1>
+      <p class="page-header__lead">
+        从海外顶尖模型访问、国内直连模型替代、API 中转站避坑，到 Clash 节点分流与洁净 IP 选择，把用好 AI 的网络与工具链路一次理清。
+      </p>
+    </div>
+  </header>
+
+  <div class="container magazine-layout">
+    <aside class="magazine-toc" aria-label="指南目录">
+      <p class="magazine-toc__label">Contents</p>
+      <ul class="magazine-toc__list">
+        <li><a href="#overseas">一、海外主流 AI 对比</a></li>
+        <li><a href="#domestic">二、国内免翻墙模型</a></li>
+        <li><a href="#relay-api">三、AI 中转站评测与避坑</a></li>
+        <li><a href="#clash-setup">四、Clash 节点与分流要点</a></li>
+        <li><a href="#ai-airports">五、适配 AI 的机场清单</a></li>
+      </ul>
+    </aside>
+
+    <article class="prose">
+      <div class="editorial-note">
+        <div class="editorial-note__label">Core Takeaway · 快速选型结论</div>
+        <p class="editorial-note__text">
+          日常轻量中文问答直接用 DeepSeek / Kimi / 通义千问即可免折腾；写代码与深度创作优先用 Claude、ChatGPT 与 Gemini，搭配支持日/新/美洁净落地的 Clash 机场（避开香港节点）；若不想处理海外支付，可用靠谱 API 中转站配合 Cherry Studio 等本地客户端按量使用。
+        </p>
+      </div>
+
+      <h2 id="overseas">一、2026 海外主流 AI 工具与网络要求</h2>
+      <p>
+        很多用户反映“明明梯子能打开 Google，为什么一开 ChatGPT 或 Claude 就报错或无限弹验证码？”核心原因在于海外 AI 平台对 <strong>IP 归属地</strong> 和 <strong>IP 声誉（纯净度）</strong> 的审查远高于普通网页。
+      </p>
+
+      <div style="border-top: 1px solid var(--ink); margin: 24px 0 32px;">
+        {overseasModels.map((m) => (
+          <div style="padding: 18px 0; border-bottom: 1px solid var(--rule-soft);">
+            <h3 style="margin: 0 0 8px; font-size: 1.15rem;">{m.name}</h3>
+            <p style="margin: 0 0 6px; font-size: 0.94rem;"><strong>核心长处：</strong>{m.strengths}</p>
+            <p style="margin: 0 0 6px; font-size: 0.94rem;" class="text-muted"><strong>网络要求：</strong>{m.networkReq}</p>
+            <p style="margin: 0; font-size: 0.9rem;" class="text-muted"><strong>订阅方式：</strong>{m.payment}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2 id="domestic">二、国内直连大模型横向参考</h2>
+      <p>
+        如果你平时只是整理会议纪要、翻译中文材料、写常规脚本，并不一定每次都需要挂代理。国内主流模型在 2026 年已经非常能打，适合与海外模型互补使用：
+      </p>
+      <table>
+        <thead>
+          <tr><th>模型名称</th><th>访问条件</th><th>适用特点</th></tr>
+        </thead>
+        <tbody>
+          {domesticModels.map((d) => (
+            <tr>
+              <td>{d.name}</td>
+              <td>{d.access}</td>
+              <td>{d.highlight}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2 id="relay-api">三、AI 中转站（API 聚合平台）怎么选、怎么避坑？</h2>
+      <p>
+        所谓 AI 中转站，就是把 OpenAI、Anthropic（Claude）、Google Gemini 以及 DeepSeek 等官方 API 聚合成一个统一接口（兼容 OpenAI 格式），让你用支付宝/微信按实际消耗的 Token 付费，配合 <strong>Cherry Studio</strong>、<strong>ChatBox</strong> 或 <strong>NextChat</strong> 等桌面软件使用。
+      </p>
+      <h3>什么时候适合用中转站？</h3>
+      <ul>
+        <li>每月用量不固定，不想每个月固定掏 20 美元（约 145 元）买官号 Plus/Pro 订阅；</li>
+        <li>需要在同一个软件里随时切换 Claude 写代码、GPT 查资料、Gemini 读超长文档；</li>
+        <li>没有海外信用卡，希望低门槛按量充值。</li>
+      </ul>
+      <h3>挑选 AI 中转站的三条底线</h3>
+      <ol>
+        <li><strong>绝不一次性大额充值</strong>：无论对方充多少送多少，每次只充 10–30 元够用一两周即可，防止小站突然跑路。</li>
+        <li><strong>警惕“低价掺假渠道”</strong>：价格远低于官方汇率 3 折以下的渠道，极易出现偷换廉价模型或频繁报错的问题。</li>
+        <li><strong>敏感数据走官方直连</strong>：涉及公司源码、合同或个人隐私的内容，优先走官方账号或本地开源模型，不要发给不知名中转站。</li>
+      </ol>
+
+      <h2 id="clash-setup">四、用好 AI 的 Clash 分流与防风控配置</h2>
+      <ul>
+        <li><strong>第一条铁律：AI 分流组绝不选香港节点</strong>。OpenAI、Claude 与 Gemini 均限制香港地区访问，请在 Clash Verge Rev 的代理策略组里把 AI 相关规则指向 <strong>日本、新加坡、台湾或美国</strong>。</li>
+        <li><strong>固定单一地区，别频繁横跳</strong>。使用 Claude 账号时，尽量长期固定在一个稳定地区（例如美西或日本），短时间内在五个国家之间切来切去极易触发账号风控。</li>
+        <li><strong>编程工具建议开 TUN 模式</strong>。使用 Cursor、Claude Code 或终端 CLI 调用 API 时，系统代理有时无法接管命令行流量，在 Clash Verge Rev 里打开 TUN 虚拟网卡模式更省心。</li>
+      </ul>
+
+      <h2 id="ai-airports">五、适配 AI 场景的 Clash 机场参考（含优惠码）</h2>
+      <p>
+        在当前已建档的主流品牌里，以下品牌在日、新、美节点上的 AI 可用度和晚高峰稳态表现更靠前（均支持 Clash Verge Rev 与 FlClash 一键导入，后续新收录品牌将同步更新）：
+      </p>
+      <table>
+        <thead>
+          <tr><th>排名</th><th>品牌</th><th>打折前月付</th><th>月流量</th><th>优惠码</th><th>官网入口</th></tr>
+        </thead>
+        <tbody>
+          {aiBrands.map((r) => {
+            const rev = humanBrandReviews[r.brand.slug];
+            return (
+              <tr>
+                <td>第 {r.rank} 名</td>
+                <td><a href={`/brands/${r.brand.slug}/`}>{r.brand.brandName}</a></td>
+                <td>¥{r.brand.pricing.startingMonthlyCny} / 月</td>
+                <td>{r.brand.traffic.minMonthlyGb} GB</td>
+                <td><code>{rev?.couponCode}</code></td>
+                <td>
+                  <a href={r.brand.promotionUrl} target="_blank" rel="noopener noreferrer nofollow sponsored">
+                    前往官网 ↗
+                  </a>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p>
+        想了解各家机场的完整优缺点和晚高峰表现，可以继续阅读 <a href="/reviews/2026-clash-ranking/">2026 Clash 机场万字实测横评</a>，或前往 <a href="/guide/">科学上网教程</a> 查看客户端配置步骤。
+      </p>
+    </article>
+
+    <aside class="magazine-meta-col">
+      <div class="meta-block" style="border-top-color: var(--ink);">
+        <p class="meta-block__title">AI Checklist</p>
+        <p class="text-muted" style="line-height: 1.85;">
+          推荐地区：日本 / 新加坡 / 美国<br />
+          避开地区：香港节点<br />
+          推荐客户端：Clash Verge Rev / FlClash<br />
+          本地 API 客户端：Cherry Studio
+        </p>
+      </div>
+
+      <div class="meta-block">
+        <p class="meta-block__title">Top AI-Ready Brands</p>
+        <div style="display: grid; gap: 12px;">
+          {aiBrands.map((r) => {
+            const rev = humanBrandReviews[r.brand.slug];
+            return (
+              <div style="padding-bottom: 10px; border-bottom: 1px solid var(--rule-soft);">
+                <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                  <a href={`/brands/${r.brand.slug}/`} class="serif" style="font-size: 1rem;">{r.brand.brandName}</a>
+                  <span class="num text-muted" style="font-size: 0.8rem;">¥{r.brand.pricing.startingMonthlyCny}/{r.brand.traffic.minMonthlyGb}G</span>
+                </div>
+                {rev?.couponCode && (
+                  <div style="margin-top: 6px; display: flex; justify-content: space-between; align-items: center;">
+                    <button type="button" class="coupon-inline" data-copy-code={rev.couponCode}>{rev.couponCode}</button>
+                    <a
+                      href={r.brand.promotionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow sponsored"
+                      class="link-underline"
+                      style="font-size: 0.8rem;"
+                    >
+                      官网 ↗
+                    </a>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

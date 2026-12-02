@@ -1,0 +1,8 @@
+# 在此处填写需要手动通知 Bing / IndexNow 的新增、更新或删除 URL（每行一条）
+# 规范：仅填写 https://clash-tizi.com/ 下的正式 Canonical URL
+https://clash-tizi.com/
+https://clash-tizi.com/recommend/
+https://clash-tizi.com/ranking/
+https://clash-tizi.com/brands/
+https://clash-tizi.com/compare/
+https://clash-tizi.com/compatibility/

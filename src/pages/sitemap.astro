@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { brands } from '../data/brands';
+import { getCollection } from 'astro:content';
+import { buildBreadcrumbSchema } from '../utils/seo';
+
+const articles = await getCollection('articles', ({ data }) => !data.draft);
+const networkArticles = articles.filter((a) => a.data.category === 'network');
+const guideArticles = articles.filter((a) => a.data.category === 'guide');
+const wikiArticles = articles.filter((a) => a.data.category === 'wiki');
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '网站地图', url: '/sitemap/' },
+]);
+---
+
+<BaseLayout
+  title="HTML 网站地图｜Clash Tizi"
+  description="Clash Tizi 全站栏目、品牌目录、排行榜、评测与技术指南索引。"
+  canonicalPath="/sitemap/"
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>网站地图</span></nav>
+      <p class="section-kicker">Index</p>
+      <h1 class="page-header__title">HTML 网站地图</h1>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 36px;">
+      <div class="meta-block">
+        <p class="meta-block__title">推荐与榜单</p>
+        <ul class="footer-col__list">
+          <li><a href="/">首页</a></li>
+          <li><a href="/recommend/">机场推荐</a></li>
+          <li><a href="/ranking/">综合排行榜</a></li>
+          <li><a href="/ranking/monthly/">月付排行</a></li>
+          <li><a href="/ranking/yearly/">年付参考</a></li>
+          <li><a href="/compare/">套餐对比</a></li>
+        </ul>
+      </div>
+
+      <div class="meta-block">
+        <p class="meta-block__title">品牌与评测</p>
+        <ul class="footer-col__list">
+          <li><a href="/brands/">全部品牌目录</a></li>
+          <li><a href="/reviews/2026-clash-ranking/">2026 机场深度横评</a></li>
+          {brands.map((b) => (
+            <li><a href={`/brands/${b.slug}/`}>{b.brandName}资料</a> · <a href={`/reviews/${b.slug}/`}>评测</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="meta-block">
+        <p class="meta-block__title">兼容性与指南</p>
+        <ul class="footer-col__list">
+          <li><a href="/compatibility/">订阅兼容性</a></li>
+          <li><a href="/compatibility/clash-verge/">Clash Verge Rev</a></li>
+          <li><a href="/compatibility/mihomo/">Mihomo 内核</a></li>
+          {guideArticles.map((a) => {
+            const s = a.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+            return <li><a href={`/guide/${s}/`}>{a.data.title}</a></li>;
+          })}
+        </ul>
+      </div>
+
+      <div class="meta-block">
+        <p class="meta-block__title">线路与技术百科</p>
+        <ul class="footer-col__list">
+          {networkArticles.map((a) => {
+            const s = a.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+            return <li><a href={`/network/${s}/`}>{a.data.title}</a></li>;
+          })}
+          {wikiArticles.map((a) => {
+            const s = a.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+            return <li><a href={`/wiki/${s}/`}>{a.data.title}</a></li>;
+          })}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

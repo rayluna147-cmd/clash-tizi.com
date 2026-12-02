@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { RANKING_WEIGHTS } from '../data/rankings/engine';
+import { buildBreadcrumbSchema } from '../utils/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '编辑政策', url: '/editorial-policy/' },
+]);
+---
+
+<BaseLayout title="编辑政策与评分依据｜Clash Tizi" description="说明 Clash Tizi 的资料核验方式与排行榜权重。" canonicalPath="/editorial-policy/" jsonLd={jsonLd}>
+  <header class="page-header">
+    <div class="container container--narrow">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>编辑政策</span></nav>
+      <p class="section-kicker">Editorial Policy</p>
+      <h1 class="page-header__title">编辑政策与评分依据</h1>
+    </div>
+  </header>
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="prose">
+        <h2>综合排行榜五维权重</h2>
+        <table>
+          <thead><tr><th>维度</th><th>权重</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>套餐价格与性价比</td><td>{RANKING_WEIGHTS.overall.priceValue * 100}%</td><td>打折前标价与单 GB 成本</td></tr>
+            <tr><td>流量灵活度</td><td>{RANKING_WEIGHTS.overall.trafficFlexibility * 100}%</td><td>月流量宽裕度与档位选择</td></tr>
+            <tr><td>客户端兼容性</td><td>{RANKING_WEIGHTS.overall.compatibility * 100}%</td><td>Clash Verge Rev / Mihomo / FlClash 适配</td></tr>
+            <tr><td>线路与稳态表现</td><td>{RANKING_WEIGHTS.overall.routeDocs * 100}%</td><td>晚高峰延迟波动与 AI/流媒体表现</td></tr>
+            <tr><td>档案完整度</td><td>{RANKING_WEIGHTS.overall.dataCompleteness * 100}%</td><td>资料透明度与更新记录</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPlanRankingByCycle, getValueRanking } from '../../data/rankings/engine';
+import { plans, getCostPerGb } from '../../data/plans';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+export function getStaticPaths() {
+  return [
+    { params: { type: 'monthly' }, props: { title: '月付机场套餐排行', mode: 'monthly', desc: '比较不同品牌的月付价格、每月流量与单 GB 折算成本。' } },
+    { params: { type: 'yearly' }, props: { title: '年付机场套餐参考', mode: 'yearly', desc: '比较主要品牌的参考年付价格与折合月均支出。' } },
+    { params: { type: 'lifetime' }, props: { title: '一次性不限时套餐说明', mode: 'lifetime', desc: '说明一次性套餐适用情况与当前建档状态。' } },
+    { params: { type: 'value' }, props: { title: '性价比机场排行', mode: 'value', desc: '以价格和流量占比为主要权重计算的性价比排序。' } },
+    { params: { type: 'traffic' }, props: { title: '大流量（100GB+）套餐排行', mode: 'traffic', desc: '筛选基础月流量达到 100GB 及以上的档位。' } },
+  ];
+}
+
+const { title, mode, desc } = Astro.props;
+const { type } = Astro.params;
+
+const isValue = mode === 'value';
+const valueList = isValue ? getValueRanking() : [];
+const planList =
+  mode === 'traffic'
+    ? plans
+        .filter((p) => p.billingCycle === 'monthly' && p.trafficAmountGb >= 100)
+        .map((plan) => ({ plan, costPerGb: getCostPerGb(plan) }))
+        .sort((a, b) => a.costPerGb - b.costPerGb)
+        .map((item, idx) => ({ ...item, rank: idx + 1 }))
+    : !isValue
+    ? getPlanRankingByCycle(mode as 'monthly' | 'yearly' | 'lifetime')
+    : [];
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '排行榜', url: '/ranking/' },
+  { name: title, url: `/ranking/${type}/` },
+]);
+---
+
+<BaseLayout title={`${title}｜Clash Tizi`} description={desc} canonicalPath={`/ranking/${type}/`} jsonLd={jsonLd}>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><a href="/ranking/">排行榜</a><span>/</span><span>{title}</span></nav>
+      <p class="section-kicker">Category Ranking</p>
+      <h1 class="page-header__title">{title}</h1>
+      <p class="page-header__lead">{desc}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      {isValue ? (
+        <div class="table-scroll">
+          <table class="editorial-table">
+            <thead><tr><th>排名</th><th>品牌</th><th>性价比评分</th><th>参考指标</th><th>详情</th></tr></thead>
+            <tbody>
+              {valueList.map((r) => (
+                <tr>
+                  <td class="serif-italic text-muted">0{r.rank}</td>
+                  <td class="serif" style="font-size: 1.05rem;">{r.brand.brandName}</td>
+                  <td class="num text-olive">{r.compositeScore} / 10</td>
+                  <td class="text-muted">{r.highlightMetric}</td>
+                  <td><a href={`/brands/${r.brand.slug}/`} class="link-underline" style="font-size: 0.84rem;">详情 →</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : planList.length > 0 ? (
+        <div class="table-scroll">
+          <table class="editorial-table">
+            <thead><tr><th>排名</th><th>品牌</th><th>套餐</th><th>打折前价格</th><th>流量</th><th>单 GB</th><th>优惠码</th></tr></thead>
+            <tbody>
+              {planList.map((item) => (
+                <tr>
+                  <td class="serif-italic text-muted">0{item.rank}</td>
+                  <td><a href={`/brands/${item.plan.brandSlug}/`} class="serif" style="font-size: 1.05rem;">{item.plan.brandName}</a></td>
+                  <td>{item.plan.planName}</td>
+                  <td class="num">¥{item.plan.price}</td>
+                  <td class="num">{item.plan.trafficAmountGb} GB</td>
+                  <td class="num text-muted">¥{item.costPerGb}</td>
+                  <td>{item.plan.discountCode && <button type="button" class="coupon-inline" data-copy-code={item.plan.discountCode}>{item.plan.discountCode}</button>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div class="editorial-note">
+          <p class="editorial-note__text">
+            当前建档品牌主要提供按月重置套餐（后续新增含不限时包的品牌后将自动展示在此）。若每月用量较低，可查看 <a href="/ranking/monthly/" class="link-underline">月付排行</a> 中的入门档位。
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

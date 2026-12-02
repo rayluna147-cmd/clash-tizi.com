@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+const allArticles = await getCollection('articles', ({ data }) => !data.draft && data.category === 'wiki');
+const sorted = allArticles.sort((a, b) => b.data.updatedDate.getTime() - a.data.updatedDate.getTime());
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '技术百科', url: '/wiki/' },
+]);
+---
+
+<BaseLayout
+  title="Clash 技术百科｜节点倍率、代理协议、测速与 DNS｜Clash Tizi"
+  description="说明 Clash 日常使用中常见的节点倍率、代理协议、延迟测速与 DNS 分流概念。"
+  canonicalPath="/wiki/"
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>技术百科</span></nav>
+      <p class="section-kicker">Technical Notes</p>
+      <h1 class="page-header__title">节点、协议、测速与 DNS 百科</h1>
+      <p class="page-header__lead">围绕日常使用中最容易遇到的技术术语与排查问题整理说明。</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div style="border-top: 1px solid var(--ink);">
+        {sorted.map((entry, idx) => {
+          const slug = entry.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+          return (
+            <a href={`/wiki/${slug}/`} class="index-entry">
+              <span class="serif-italic text-muted" style="font-size: 1.2rem;">0{idx + 1}</span>
+              <div>
+                <h2 class="serif" style="font-size: 1.24rem; margin-bottom: 6px;">{entry.data.title}</h2>
+                <p class="text-muted" style="font-size: 0.9rem; max-width: 660px;">{entry.data.description}</p>
+              </div>
+              <span class="num text-muted" style="font-size: 0.82rem; white-space: nowrap;">{entry.data.updatedDate.toISOString().slice(0, 10)}</span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .index-entry {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: baseline;
+    padding-block: 24px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .index-entry:hover h2 {
+    color: var(--olive);
+  }
+  @media (max-width: 720px) {
+    .index-entry {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
+</style>

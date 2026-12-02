@@ -1,0 +1,313 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { brands } from '../../data/brands';
+import { getPlansByBrand, getCostPerGb } from '../../data/plans';
+import { compatibilityRecords } from '../../data/compatibility';
+import { computeCompositeScore } from '../../data/rankings/engine';
+import { humanBrandReviews } from '../../data/reviews';
+import { getBrandLongform } from '../../data/reviews/brands';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../../utils/seo';
+
+export function getStaticPaths() {
+  return brands.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props;
+const brandPlans = getPlansByBrand(brand.slug);
+const brandCompat = compatibilityRecords.filter((r) => r.brandSlug === brand.slug);
+const compositeScore = computeCompositeScore(brand, 'overall');
+const review = humanBrandReviews[brand.slug];
+const longform = getBrandLongform(brand.slug);
+const primaryCoupon = review?.couponCode ?? brandPlans.find((p) => p.discountCode)?.discountCode;
+
+const jsonLd: Record<string, unknown>[] = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '品牌目录', url: '/brands/' },
+    { name: brand.brandName, url: `/brands/${brand.slug}/` },
+  ]),
+];
+if (longform?.faqs?.length) {
+  jsonLd.push(buildFaqSchema(longform.faqs.map((f) => ({ question: f.q, answer: f.a }))));
+}
+---
+
+<BaseLayout
+  title={`${brand.brandName}详细资料、套餐价格与 Clash 兼容性｜优惠码 ${primaryCoupon ?? ''}｜Clash Tizi`}
+  description={`${brand.brandName}（${brand.englishName}）完整品牌档案：打折前 ¥${brand.pricing.startingMonthlyCny}/月含 ${brand.traffic.minMonthlyGb}GB 流量，优惠码 ${primaryCoupon ?? ''}，含线路、AI 解锁、客户端导入步骤与常见问题。`}
+  canonicalPath={`/brands/${brand.slug}/`}
+  jsonLd={jsonLd}
+>
+  <header class="page-header">
+    <div class="container">
+      <nav class="breadcrumb">
+        <a href="/">首页</a><span>/</span><a href="/brands/">品牌目录</a><span>/</span><span>{brand.brandName}</span>
+      </nav>
+      <p class="section-kicker">Brand Profile · 当前排名第 {review?.rank ?? '-'} 名 · 更新于 {brand.updatedAt}</p>
+      <h1 class="page-header__title">
+        {brand.brandName} <span class="serif-italic text-muted" style="font-size: 0.65em; margin-left: 8px;">{brand.englishName}</span>
+      </h1>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container brand-editorial-grid">
+      <!-- Left Column -->
+      <div class="brand-col-left">
+        <div style="display: flex; align-items: center; gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--rule-soft); margin-bottom: 24px;">
+          <img src={brand.logo} alt={`${brand.brandName} 标识`} width="56" height="56" />
+          <div>
+            <div class="serif" style="font-size: 1.15rem;">{brand.brandName}</div>
+            <div class="text-muted" style="font-size: 0.8rem;">{brand.sourceType}</div>
+          </div>
+        </div>
+
+        <figure class="figure-frame" style="margin-bottom: 28px;">
+          <div class="figure-frame__img-wrap">
+            <img src="/images/editorial-route-plate.svg" alt={`${brand.brandName} 路由与协议示意图`} loading="lazy" />
+          </div>
+          <figcaption>Route &amp; Protocol Diagram · 线路架构图谱</figcaption>
+        </figure>
+
+        <nav class="magazine-toc" aria-label="档案目录" style="position: static;">
+          <p class="magazine-toc__label">Dossier Index</p>
+          <ul class="magazine-toc__list">
+            <li><a href="#overview">品牌定位与背景</a></li>
+            <li><a href="#plans">套餐价格与流量</a></li>
+            <li><a href="#network-ai">线路、AI 与流媒体</a></li>
+            <li><a href="#setup">Clash 导入与配置</a></li>
+            <li><a href="#fit">适用人群与局限</a></li>
+            <li><a href="#compat">兼容性核验记录</a></li>
+            <li><a href="#faq">常见问题解答</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Middle Column: Deep Editorial Brand Dossier -->
+      <div class="brand-col-mid prose" style="max-width: none;">
+        <h2 id="overview" style="margin-top: 0; border-top: none; padding-top: 0;">一、{brand.brandName}品牌定位与档案概览</h2>
+        {longform?.dossierIntro?.length ? (
+          longform.dossierIntro.map((para) => <p>{para}</p>)
+        ) : (
+          <p>{brand.introduction}</p>
+        )}
+
+        <h2 id="plans">二、套餐价格、流量与单 GB 成本</h2>
+        <p>{brand.planDescription}</p>
+        <div class="table-scroll" style="margin-bottom: 24px;">
+          <table class="editorial-table">
+            <thead>
+              <tr><th>套餐</th><th>周期</th><th>打折前价格</th><th>流量</th><th>单 GB</th><th>设备数</th><th>优惠码</th></tr>
+            </thead>
+            <tbody>
+              {brandPlans.map((p) => (
+                <tr>
+                  <td>{p.planName}</td>
+                  <td class="text-muted">{p.billingCycle === 'monthly' ? '月付' : '年付参考'}</td>
+                  <td class="num">¥{p.price}</td>
+                  <td class="num">{p.trafficAmountGb} GB</td>
+                  <td class="num text-muted">¥{getCostPerGb(p)}</td>
+                  <td class="text-muted">{p.deviceLimit}</td>
+                  <td>
+                    {p.discountCode && (
+                      <button type="button" class="coupon-inline" data-copy-code={p.discountCode}>{p.discountCode}</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="network-ai">三、线路架构、地区节点与 AI / 流媒体表现</h2>
+        {longform?.networkAndAiNotes?.map((para) => <p>{para}</p>)}
+        <table>
+          <thead><tr><th>评估项</th><th>档案核验说明</th></tr></thead>
+          <tbody>
+            <tr><td>线路类型</td><td>{brand.networkRoutes.join(' / ')}</td></tr>
+            <tr><td>覆盖地区</td><td>{brand.nodeRegions.join('、')}</td></tr>
+            <tr><td>ChatGPT</td><td>{brand.aiCompatibility.chatgpt}</td></tr>
+            <tr><td>Claude</td><td>{brand.aiCompatibility.claude}</td></tr>
+            <tr><td>Gemini</td><td>{brand.aiCompatibility.gemini}</td></tr>
+            <tr><td>Netflix / YouTube</td><td>Netflix：{brand.streamingInfo.netflix}；YouTube：{brand.streamingInfo.youtube}</td></tr>
+          </tbody>
+        </table>
+
+        {longform?.clientSetupTips?.length && (
+          <div>
+            <h2 id="setup">四、Clash Verge Rev / FlClash / 手机端导入与分流步骤</h2>
+            <ol>
+              {longform.clientSetupTips.map((step) => <li>{step}</li>)}
+            </ol>
+          </div>
+        )}
+
+        <h2 id="fit">五、适合谁买、不适合谁买与已知限制</h2>
+        {longform?.fitMatrix && (
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; margin-bottom: 24px;">
+            <div>
+              <h3 style="margin-top: 0;">建议入手的人群</h3>
+              <ul>{longform.fitMatrix.recommendedFor.map((item) => <li>{item}</li>)}</ul>
+            </div>
+            <div>
+              <h3 style="margin-top: 0;">建议先再对比的人群</h3>
+              <ul>{longform.fitMatrix.notRecommendedFor.map((item) => <li>{item}</li>)}</ul>
+            </div>
+          </div>
+        )}
+        <h3>核心优势</h3>
+        <ul>{brand.advantages.map((a) => <li>{a}</li>)}</ul>
+        <h3>已知局限</h3>
+        <ul>{brand.limitations.map((l) => <li>{l}</li>)}</ul>
+
+        {brandCompat.length > 0 && (
+          <div>
+            <h2 id="compat">六、客户端兼容性核验记录</h2>
+            <div class="table-scroll">
+              <table class="editorial-table">
+                <thead>
+                  <tr><th>客户端</th><th>内核</th><th>格式</th><th>状态</th><th>说明</th></tr>
+                </thead>
+                <tbody>
+                  {brandCompat.map((c) => (
+                    <tr>
+                      <td>{c.clientName}</td>
+                      <td class="num">{c.coreName}</td>
+                      <td class="text-muted">{c.subscriptionFormat}</td>
+                      <td class="text-olive">{c.compatibilityStatus}</td>
+                      <td class="text-muted" style="font-size: 0.84rem;">{c.notes}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {longform?.faqs?.length && (
+          <div>
+            <h2 id="faq">七、{brand.brandName}常见问题（FAQ）</h2>
+            {longform.faqs.map((item) => (
+              <div style="padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--rule-soft);">
+                <h3 style="margin: 0 0 8px; font-size: 1.06rem;">Q：{item.q}</h3>
+                <p style="margin: 0;" class="text-muted">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <!-- Right Column -->
+      <aside class="brand-col-right" id="register">
+        <div class="meta-block" style="border-top-color: var(--ink);">
+          <p class="meta-block__title">Summary · 关键信息</p>
+          <dl class="spec-dl">
+            <div><dt>综合评分</dt><dd class="num">{compositeScore} / 10</dd></div>
+            <div><dt>打折前月付</dt><dd class="num">¥{brand.pricing.startingMonthlyCny} / 月</dd></div>
+            <div><dt>每月流量</dt><dd class="num">{brand.traffic.minMonthlyGb} GB</dd></div>
+            <div><dt>线路架构</dt><dd>{brand.networkRoutes.join(' / ')}</dd></div>
+            <div><dt>支持协议</dt><dd class="num">{brand.protocolSupport.join(', ')}</dd></div>
+            <div><dt>覆盖地区</dt><dd>{brand.nodeRegions.join('、')}</dd></div>
+            <div><dt>资料更新</dt><dd class="num">{brand.updatedAt}</dd></div>
+          </dl>
+        </div>
+
+        <div class="meta-block">
+          <p class="meta-block__title">Access · 优惠与入口</p>
+          {primaryCoupon && (
+            <div style="margin-bottom: 14px;">
+              <span class="text-muted" style="font-size: 0.8rem; display: block; margin-bottom: 6px;">专属优惠码（点击复制）</span>
+              <button type="button" class="coupon-inline" data-copy-code={primaryCoupon}>
+                {primaryCoupon}
+              </button>
+            </div>
+          )}
+          <a
+            href={brand.promotionUrl}
+            target="_blank"
+            rel="noopener noreferrer nofollow sponsored"
+            class="btn-frame btn-frame--solid"
+            style="width: 100%; margin-bottom: 12px;"
+          >
+            前往 {brand.brandName} 官网 ↗
+          </a>
+          <a href={`/reviews/${brand.slug}/`} class="link-underline" style="font-size: 0.88rem;">
+            阅读 {brand.brandName} 深度评测长文 →
+          </a>
+          <p class="text-muted" style="font-size: 0.76rem; margin-top: 12px; line-height: 1.6;">
+            注：外部入口含联盟推广标识，实付价格请以官网结算页使用优惠码后的实时显示为准。
+          </p>
+        </div>
+
+        <div class="meta-block">
+          <p class="meta-block__title">Changelog · 更新记录</p>
+          <ul class="text-muted" style="margin: 0; padding-left: 16px; font-size: 0.8rem; line-height: 1.7;">
+            {brand.changelog.map((log) => <li><span class="num">{log.date}</span> {log.note}</li>)}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .brand-editorial-grid {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr) 260px;
+    gap: clamp(28px, 4vw, 56px);
+    align-items: start;
+  }
+
+  .brand-col-right {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    display: grid;
+    gap: 28px;
+  }
+
+  .spec-dl {
+    margin: 0;
+    display: grid;
+    gap: 10px;
+    font-size: 0.86rem;
+  }
+
+  .spec-dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .spec-dl dt {
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .spec-dl dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  @media (max-width: 1080px) {
+    .brand-editorial-grid {
+      grid-template-columns: minmax(0, 1fr) 260px;
+    }
+    .brand-col-left {
+      display: none;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .brand-editorial-grid {
+      grid-template-columns: 1fr;
+    }
+    .brand-col-right {
+      position: static;
+    }
+  }
+</style>

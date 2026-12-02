@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { brands } from '../../data/brands';
+import { getCollection } from 'astro:content';
+
+const articles = await getCollection('articles', ({ data }) => !data.draft);
+const localIndex = [
+  ...brands.map((b) => ({
+    title: `${b.brandName} — 品牌资料`,
+    desc: b.tagline,
+    url: `/brands/${b.slug}/`,
+    type: '品牌',
+  })),
+  ...articles.map((a) => {
+    const slug = a.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+    const path = a.data.category === 'reviews' ? `/reviews/${slug}/` : `/${a.data.category}/${slug}/`;
+    return {
+      title: a.data.title,
+      desc: a.data.description,
+      url: path,
+      type: a.data.sectionLabel,
+    };
+  }),
+];
+---
+
+<BaseLayout
+  title="全站搜索｜Clash Tizi"
+  description="检索 Clash Tizi 的品牌资料、套餐价格、评测与选购指南。"
+  canonicalPath="/search/"
+  noindex={true}
+>
+  <header class="page-header">
+    <div class="container container--narrow">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>搜索</span></nav>
+      <p class="section-kicker">Search</p>
+      <h1 class="page-header__title">检索品牌、套餐与文章</h1>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <div id="pagefind-search" style="margin-bottom: 24px;"></div>
+      <div id="fallback-search-box" style="display: grid; gap: 16px;">
+        <input
+          type="search"
+          id="fallback-search-input"
+          class="search-field"
+          placeholder="输入关键词检索（如 光年梯、极连云、IEPL、Mihomo）..."
+        />
+        <div id="fallback-search-results" class="search-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline define:vars={{ localIndex }}>
+    const params = new URLSearchParams(window.location.search);
+    const initialQ = params.get('q') || '';
+    const fallbackBox = document.getElementById('fallback-search-box');
+    const fallbackInput = document.getElementById('fallback-search-input');
+    const fallbackResults = document.getElementById('fallback-search-results');
+
+    const renderFallback = (q) => {
+      if (!fallbackResults) return;
+      const term = (q || '').trim().toLowerCase();
+      const hits = term
+        ? localIndex.filter(
+            (i) =>
+              i.title.toLowerCase().includes(term) ||
+              i.desc.toLowerCase().includes(term) ||
+              i.type.toLowerCase().includes(term)
+          )
+        : localIndex.slice(0, 12);
+      fallbackResults.innerHTML = hits.length
+        ? hits
+            .map(
+              (h) => `
+              <a href="${h.url}" class="search-row">
+                <div>
+                  <strong class="serif" style="font-size:1.05rem;font-weight:500;">${h.title}</strong>
+                  <p class="text-muted" style="font-size:0.86rem;margin-top:4px;">${h.desc}</p>
+                </div>
+                <span class="text-muted" style="font-size:0.8rem;white-space:nowrap;">${h.type}</span>
+              </a>
+            `
+            )
+            .join('')
+        : '<p class="text-muted">未找到相关结果。</p>';
+    };
+
+    if (fallbackInput) {
+      fallbackInput.value = initialQ;
+      fallbackInput.addEventListener('input', (e) => renderFallback(e.target.value));
+      renderFallback(initialQ);
+    }
+
+    if (window.location.protocol !== 'file:') {
+      const script = document.createElement('script');
+      script.src = '/pagefind/pagefind-ui.js';
+      script.onload = () => {
+        if (window.PagefindUI) {
+          if (fallbackBox) fallbackBox.style.display = 'none';
+          const ui = new window.PagefindUI({
+            element: '#pagefind-search',
+            showSubResults: true,
+            translations: { placeholder: '全文检索品牌、套餐、评测与指南...' },
+          });
+          if (initialQ) ui.triggerSearch(initialQ);
+        }
+      };
+      document.body.appendChild(script);
+    }
+  </script>
+</BaseLayout>
